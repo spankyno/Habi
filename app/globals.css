@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Sistema de diseño de Habi — fase 1.
+  Neutros cálidos (papel, tinta) y un solo acento: arcilla.
+  Contrastes pensados para WCAG AA en claro y oscuro.
+*/
+:root {
+  --paper: #faf7f1;
+  --surface: #f1eadf;
+  --ink: #262019;
+  --muted: #5d5347;
+  --line: #ddd2c2;
+  --accent: #a63d22;
+  --accent-ink: #fff8f2;
+  --accent-soft: #f3e2d5;
+}
+
+.dark {
+  --paper: #171410;
+  --surface: #221d17;
+  --ink: #f2eadf;
+  --muted: #c4b8a6;
+  --line: #3a332a;
+  --accent: #e08a6d;
+  --accent-ink: #2a150d;
+  --accent-soft: #38251c;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
