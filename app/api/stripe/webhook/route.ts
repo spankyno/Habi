@@ -21,6 +21,7 @@ type StripeObject = {
   status?: string;
   current_period_end?: number;
   client_reference_id?: string;
+  payment_status?: string;
   metadata?: { user_id?: string };
 };
 
@@ -63,7 +64,7 @@ export async function POST(request: Request) {
   try {
     switch (event.type) {
       case "checkout.session.completed":
-        if (userId)
+        if (userId && ["paid", "no_payment_required"].includes(object.payment_status ?? ""))
           await applySubscription({
             userId,
             plan: "pro",

@@ -41,7 +41,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
-  "version": "0.5.0",
+  "version": "0.5.1",
   "overrides": {
     "postcss": "$postcss"
   }

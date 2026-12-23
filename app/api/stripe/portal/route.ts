@@ -29,6 +29,12 @@ export async function POST() {
     return_url: `${siteConfig.url}/pro`,
     locale: "es",
   });
-  if (!result.ok) return NextResponse.json({ error: result.error }, { status: 502 });
+  if (!result.ok) {
+    console.error("Stripe:", result.error);
+    return NextResponse.json(
+      { error: "El pago no está disponible ahora mismo. Inténtalo de nuevo." },
+      { status: 502 },
+    );
+  }
   return NextResponse.json({ url: result.data.url });
 }

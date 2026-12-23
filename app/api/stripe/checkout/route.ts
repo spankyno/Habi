@@ -44,6 +44,12 @@ export async function POST(request: Request) {
   else if (user.email) params.customer_email = user.email;
 
   const result = await stripePost("checkout/sessions", params);
-  if (!result.ok) return NextResponse.json({ error: result.error }, { status: 502 });
+  if (!result.ok) {
+    console.error("Stripe:", result.error);
+    return NextResponse.json(
+      { error: "El pago no está disponible ahora mismo. Inténtalo de nuevo." },
+      { status: 502 },
+    );
+  }
   return NextResponse.json({ url: result.data.url });
 }

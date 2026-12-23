@@ -8,17 +8,18 @@ import { createClient } from "@/lib/supabase/client";
 import { supabaseConfigured } from "@/lib/supabase/config";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { safeInternalPath } from "@/lib/safe-path";
 
 function Entrar() {
   const params = useSearchParams();
   const router = useRouter();
-  const next = params.get("next") ?? "/mis-sitios";
+  const next = safeInternalPath(params.get("next"));
 
   useEffect(() => {
     const supabase = createClient();
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) router.replace(next.startsWith("/") && !next.startsWith("//") ? next : "/mis-sitios");
+      if (data.session) router.replace(next);
     });
   }, [next, router]);
   const [email, setEmail] = useState("");

@@ -173,6 +173,25 @@ bloques Pro se pueden probar en el editor sin pagar.
 8. Para cobrar de verdad: repetir con claves `sk_live_…`, webhook en modo
    real y datos fiscales/bancarios en Stripe. No mezclar modos.
 
+## Seguridad (auditoría externa 23-12-2026, v0.5.1)
+
+Auditoría con PostgreSQL local imitando Supabase. Corregido: política RLS
+que comparaba `s.slug = slug` (siempre cierto; permitía reemplazar la
+página de otra cuenta), límite de publicaciones con registro privado y
+fecha del servidor, bloques/plantillas Pro validados en BD, render y
+servidor, `submit_form` estricto con límite por IP (hash), redirección
+segura tras login, cuota de 500 imágenes, dominios solo lectura, eventos
+antiguos de Stripe sin reactivar Pro y pago pendiente sin dar Pro.
+El tracker del autor solo carga en páginas públicas, no con sesión ni en
+`/p/`. Al cancelar Pro, las páginas se renderizan como Free al instante.
+Pendiente de decisión: CAPTCHA/límite en el borde, límites de correo y
+URL de redirección en Supabase Auth, y CSP sin `'unsafe-inline'`
+(requiere nonces y perdería páginas estáticas).
+
+**Despliegue en este orden:** 1) ejecutar `supabase/schema.sql` completo;
+2) comprobar direcciones secuestradas (consulta en el informe, 0 filas);
+3) subir el código.
+
 ## Seguridad (revisión v0.3.4, antes de la fase 4)
 
 Corregido en código y en `supabase/schema.sql` (reejecutarlo completo aplica

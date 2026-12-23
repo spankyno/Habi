@@ -45,7 +45,17 @@ export function Envios() {
         supabase.from("sites").select("id, name").eq("owner_id", session.user.id),
       ]);
       if (subsError) setError(subsError.message);
-      setItems((subs ?? []) as Submission[]);
+      setItems(
+        ((subs ?? []) as Submission[]).map((i) => ({
+          ...i,
+          data: {
+            variant: typeof i.data?.variant === "string" ? i.data.variant : "contacto",
+            name: typeof i.data?.name === "string" ? i.data.name : "",
+            email: typeof i.data?.email === "string" ? i.data.email : "",
+            message: typeof i.data?.message === "string" ? i.data.message : "",
+          },
+        })),
+      );
       setSiteNames(Object.fromEntries((sites ?? []).map((s) => [s.id, s.name])));
     })();
   }, [router]);

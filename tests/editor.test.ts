@@ -96,11 +96,11 @@ describe("vídeo", () => {
     expect(videoEmbedUrl("https://www.youtube.com/watch?v=abc123_-X")).toBe(
       "https://www.youtube-nocookie.com/embed/abc123_-X",
     );
-    expect(videoEmbedUrl("https://youtu.be/abc123")).toBe(
-      "https://www.youtube-nocookie.com/embed/abc123",
+    expect(videoEmbedUrl("https://youtu.be/abc123_-XYZ")).toBe(
+      "https://www.youtube-nocookie.com/embed/abc123_-XYZ",
     );
-    expect(videoEmbedUrl("https://www.youtube.com/shorts/xyz9")).toBe(
-      "https://www.youtube-nocookie.com/embed/xyz9",
+    expect(videoEmbedUrl("https://www.youtube.com/shorts/xyz9abc1234")).toBe(
+      "https://www.youtube-nocookie.com/embed/xyz9abc1234",
     );
     expect(videoEmbedUrl("https://vimeo.com/123456")).toBe(
       "https://player.vimeo.com/video/123456",

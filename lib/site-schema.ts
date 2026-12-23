@@ -238,11 +238,11 @@ export function videoEmbedUrl(url: string): string | null {
     const host = u.hostname.replace(/^www\./, "");
     if (host === "youtube.com" || host === "m.youtube.com") {
       const id = u.searchParams.get("v") ?? u.pathname.match(/^\/(shorts|embed)\/([\w-]+)/)?.[2];
-      return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+      return id && /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
     }
     if (host === "youtu.be") {
       const id = u.pathname.slice(1);
-      return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+      return id && /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
     }
     if (host === "vimeo.com") {
       const id = u.pathname.match(/^\/(\d+)/)?.[1];
