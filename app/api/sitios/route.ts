@@ -13,6 +13,10 @@ export async function POST(request: Request) {
   if ("error" in parsed) return parsed.error;
   const doc = parsed.doc;
 
+  // Si la cuenta se creó antes de ejecutar el esquema, falta su perfil
+  // y la inserción fallaría por clave ajena: se crea aquí (plan free).
+  await supabase.from("profiles").upsert({ id: user.id }, { onConflict: "id", ignoreDuplicates: true });
+
   const plan = await getUserPlan(supabase, user.id);
   const { count } = await supabase
     .from("sites")

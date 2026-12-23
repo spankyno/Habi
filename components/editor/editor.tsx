@@ -31,7 +31,12 @@ import {
   ImageIcon,
   LayoutTemplate,
   Link2,
+  CalendarDays,
+  Code2,
+  CreditCard,
   Lock,
+  Mail,
+  MapPin,
   Minus,
   Monitor,
   MousePointerClick,
@@ -80,7 +85,7 @@ const DRAFT_KEY = "habi-borrador";
 type Device = "escritorio" | "tablet" | "movil";
 type PanelTab = "elemento" | "diseno" | "sitio" | "anadir";
 
-const blockTypes: { type: BlockType; label: string; icon: React.ReactNode }[] = [
+const blockTypes: { type: BlockType; label: string; icon: React.ReactNode; pro?: boolean }[] = [
   { type: "texto", label: "Texto", icon: <Type aria-hidden className="size-5" /> },
   { type: "imagen", label: "Imagen", icon: <ImageIcon aria-hidden className="size-5" /> },
   { type: "boton", label: "Botón", icon: <MousePointerClick aria-hidden className="size-5" /> },
@@ -90,6 +95,11 @@ const blockTypes: { type: BlockType; label: string; icon: React.ReactNode }[] = 
   { type: "columnas", label: "Columnas", icon: <Columns3 aria-hidden className="size-5" /> },
   { type: "galeria", label: "Galería", icon: <LayoutTemplate aria-hidden className="size-5" /> },
   { type: "video", label: "Vídeo", icon: <Play aria-hidden className="size-5" /> },
+  { type: "formulario", label: "Formulario", icon: <Mail aria-hidden className="size-5" />, pro: true },
+  { type: "mapa", label: "Mapa", icon: <MapPin aria-hidden className="size-5" />, pro: true },
+  { type: "calendario", label: "Calendario", icon: <CalendarDays aria-hidden className="size-5" />, pro: true },
+  { type: "pago", label: "Pago Stripe", icon: <CreditCard aria-hidden className="size-5" />, pro: true },
+  { type: "embed", label: "Embed", icon: <Code2 aria-hidden className="size-5" />, pro: true },
 ];
 
 const blockLabel = (type: BlockType) => blockTypes.find((b) => b.type === type)?.label ?? type;
@@ -571,6 +581,11 @@ export function Editor() {
                       >
                         {b.icon}
                         {b.label}
+                        {b.pro && (
+                          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
+                            Pro
+                          </span>
+                        )}
                       </button>
                     </li>
                   ))}
@@ -761,9 +776,14 @@ export function Editor() {
                   No se ha publicado
                 </h2>
                 <p role="alert" className="mt-3 leading-relaxed text-muted">{publishError}</p>
-                <Button type="button" className="mt-6 w-full" onClick={() => setPublishOpen(false)}>
-                  Seguir editando
-                </Button>
+                <div className="mt-6 flex gap-2">
+                  <Link href="/pro" className={cn(buttonVariants(), "flex-1")}>
+                    Ver plan Pro
+                  </Link>
+                  <button type="button" className={buttonVariants({ variant: "outline" })} onClick={() => setPublishOpen(false)}>
+                    Seguir editando
+                  </button>
+                </div>
               </>
             ) : !supabaseConfigured ? (
               <>

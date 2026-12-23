@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { ImageIcon, Play } from "lucide-react";
 import {
+  embedUrl,
   fontPairs,
+  isStripePaymentLink,
+  mapEmbedUrl,
   videoEmbedUrl,
   type Block,
   type SiteDocument,
 } from "@/lib/site-schema";
 import { cn } from "@/lib/utils";
+import { FormBlock } from "@/components/form-block";
 
 /**
  * Pinta un sitio Habi desde su JSON. Es el mismo componente que servirá
@@ -312,6 +316,90 @@ function BlockContent({ block, doc, editing }: { block: Block; doc: SiteDocument
               </span>
             </div>
           )}
+        </div>
+      );
+    }
+    case "formulario":
+      return (
+        <div className={wrap}>
+          <FormBlock
+            slug={doc.slug}
+            blockId={block.id}
+            variant={block.variant}
+            title={block.title}
+            buttonLabel={block.buttonLabel}
+            successText={block.successText}
+            accent={s.accent}
+            ink={s.ink}
+            bg={s.bg}
+            soft={s.soft}
+            editing={editing}
+          />
+        </div>
+      );
+    case "mapa": {
+      const src = mapEmbedUrl(block.lat, block.lng);
+      return (
+        <div className={wrap}>
+          {src ? (
+            <iframe
+              src={src}
+              title={block.place ? `Mapa: ${block.place}` : "Mapa"}
+              loading="lazy"
+              sandbox="allow-scripts allow-same-origin allow-popups"
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="aspect-[16/10] w-full rounded-2xl border-0"
+            />
+          ) : (
+            <div className="flex aspect-[16/10] w-full items-center justify-center rounded-2xl px-4 text-center text-sm opacity-80" style={{ background: s.soft }}>
+              Escribe el lugar y sus coordenadas en el panel para ver el mapa
+            </div>
+          )}
+          {block.place && <p className="mt-2 text-sm opacity-70">{block.place}</p>}
+        </div>
+      );
+    }
+    case "calendario":
+    case "embed": {
+      const src = embedUrl(block.url);
+      return (
+        <div className={wrap}>
+          {src ? (
+            <iframe
+              src={src}
+              title={block.title}
+              loading="lazy"
+              sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="aspect-[16/10] w-full rounded-2xl border-0"
+              style={{ background: s.soft }}
+            />
+          ) : (
+            <div className="flex aspect-[16/10] w-full items-center justify-center rounded-2xl px-4 text-center text-sm opacity-80" style={{ background: s.soft }}>
+              {block.type === "calendario"
+                ? "Pega la URL de incrustación de tu Google Calendar en el panel"
+                : "Pega una URL de Spotify, SoundCloud, OpenStreetMap, Google Calendar, YouTube o Vimeo"}
+            </div>
+          )}
+        </div>
+      );
+    }
+    case "pago": {
+      const valid = isStripePaymentLink(block.url);
+      return (
+        <div className={wrap}>
+          <a
+            href={valid ? block.url : "#"}
+            rel="noopener noreferrer"
+            onClick={editing || !valid ? (e) => e.preventDefault() : undefined}
+            className="inline-block rounded-full px-6 py-3 text-sm font-semibold"
+            style={{ background: s.accent, color: s.bg }}
+          >
+            {block.label}
+          </a>
+          <p className="mt-2 text-xs opacity-70">
+            {valid ? block.note : "Pega tu enlace de pago de Stripe (buy.stripe.com) en el panel"}
+          </p>
         </div>
       );
     }

@@ -292,3 +292,100 @@ set file_size_limit = 2097152,
     allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 where id = 'site-images';
 drop policy if exists "imágenes: lectura pública" on storage.objects;
+
+-- ── Fase 4: Stripe y formularios ─────────────────────────────────────
+-- Reejecutar este archivo completo aplica también esta sección.
+
+-- Secreto propio del webhook: la única vía que cambia planes.
+-- Crea la fila con el mismo valor que la variable HABI_WEBHOOK_SECRET
+-- de Vercel (cadena larga y aleatoria, p. ej. generada con un gestor
+-- de contraseñas). Sin service_role: el RPC solo puede tocar planes
+-- y suscripciones, nada más.
+create schema if not exists private;
+create table if not exists private.app_secrets (
+  name text primary key,
+  value text not null
+);
+revoke all on private.app_secrets from anon, authenticated;
+
+create or replace function public.apply_subscription(
+  p_secret text,
+  p_user_id uuid,
+  p_plan text,
+  p_customer_id text,
+  p_subscription_id text,
+  p_status text,
+  p_period_end timestamptz
+) returns void language plpgsql security definer set search_path = public, private as $$
+declare
+  expected text;
+begin
+  select value into expected from private.app_secrets where name = 'webhook_secret';
+  if expected is null or p_secret is null or p_secret <> expected then
+    raise exception 'unauthorized' using errcode = '42501';
+  end if;
+  if p_plan not in ('free', 'pro') then
+    raise exception 'invalid_plan' using errcode = 'P0001';
+  end if;
+  insert into public.profiles (id, plan, stripe_customer_id)
+  values (p_user_id, p_plan, p_customer_id)
+  on conflict (id) do update
+    set plan = excluded.plan,
+        stripe_customer_id = coalesce(excluded.stripe_customer_id, public.profiles.stripe_customer_id);
+  if p_subscription_id is not null then
+    insert into public.subscriptions (user_id, stripe_subscription_id, status, current_period_end)
+    values (p_user_id, p_subscription_id, p_status, p_period_end)
+    on conflict (stripe_subscription_id) do update
+      set status = excluded.status,
+          current_period_end = excluded.current_period_end,
+          updated_at = now();
+  end if;
+end;
+$$;
+revoke all on function public.apply_subscription(text, uuid, text, text, text, text, timestamptz) from public;
+grant execute on function public.apply_subscription(text, uuid, text, text, text, text, timestamptz) to anon, authenticated;
+
+-- Envío de formularios: solo sitios publicados con plan Pro al publicar,
+-- con freno antiabuso por sitio y hora. Devuelve error si no procede.
+create or replace function public.submit_form(
+  p_slug text,
+  p_data jsonb,
+  p_consent boolean
+) returns void language plpgsql security definer set search_path = public as $$
+declare
+  target_site uuid;
+  recent int;
+begin
+  if p_consent is not true then
+    raise exception 'consent_required' using errcode = 'P0001';
+  end if;
+  if pg_column_size(p_data) > 20000 then
+    raise exception 'too_big' using errcode = 'P0001';
+  end if;
+  select pv.site_id into target_site
+  from public.published_versions pv
+  where pv.slug = p_slug and pv.plan_at_publish = 'pro'
+  order by pv.created_at desc
+  limit 1;
+  if target_site is null then
+    raise exception 'form_not_available' using errcode = 'P0001';
+  end if;
+  select count(*) into recent
+  from public.form_submissions
+  where site_id = target_site and created_at > now() - interval '1 hour';
+  if recent >= 30 then
+    raise exception 'form_rate_limited' using errcode = 'P0001';
+  end if;
+  insert into public.form_submissions (site_id, data, consent)
+  values (target_site, p_data, true);
+end;
+$$;
+revoke all on function public.submit_form(text, jsonb, boolean) from public;
+grant execute on function public.submit_form(text, jsonb, boolean) to anon, authenticated;
+
+-- El dueño puede borrar envíos recibidos
+drop policy if exists "envíos: borra el dueño" on public.form_submissions;
+create policy "envíos: borra el dueño" on public.form_submissions
+  for delete using (
+    exists (select 1 from public.sites s where s.id = site_id and s.owner_id = auth.uid())
+  );

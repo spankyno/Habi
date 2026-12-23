@@ -40,5 +40,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/:path*", "/auth/:path*", "/editor", "/entrar", "/mis-sitios"],
+  matcher: ["/api/:path*", "/auth/:path*", "/editor", "/entrar", "/mis-sitios", "/mis-sitios/:path*", "/pro"],
 };

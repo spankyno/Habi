@@ -30,10 +30,10 @@ const sections: { title: string; body: string[] }[] = [
     ],
   },
   {
-    title: "Pagos y formularios (próximas fases)",
+    title: "Pagos y formularios",
     body: [
-      "Cuando lleguen las suscripciones y los formularios, esta política se actualizará antes de activarlos: encargados de pago, conservación y borrado completo de la cuenta.",
-      "Los formularios que los usuarios publiquen en sus sitios pedirán consentimiento expreso a quien los rellene, conforme al RGPD.",
+      "Si te suscribes a Pro, el pago lo procesa Stripe: Habi no ve ni guarda tu tarjeta, solo el estado de tu suscripción y tu identificador de cliente en Stripe. Puedes gestionar o cancelar la suscripción desde el portal de Stripe; al cancelar no se borra tu cuenta ni tus sitios.",
+      "Los formularios de las páginas Pro guardan nombre, correo y mensaje de quien los envía, con su consentimiento expreso, para que el dueño de la página pueda responder. El dueño puede eliminarlos en su bandeja de envíos.",
     ],
   },
   {

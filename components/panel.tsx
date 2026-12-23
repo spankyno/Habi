@@ -123,12 +123,17 @@ export function Panel() {
             {list.length} de {plan.maxSites} sitios · {state.email}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Link href="/mis-sitios/envios" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            Envíos
+          </Link>
+          <Link href="/pro" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            {plan.id === "pro" ? "Gestionar Pro" : "Pasar a Pro"}
+          </Link>
           <SignOutButton />
           {atLimit ? (
             <p className="self-center text-sm text-muted">
-              Límite alcanzado en {plan.name}
-              {plan.id === "free" ? "; Pro llega en la fase 4." : "."}
+              Límite alcanzado en {plan.name}{plan.id === "free" ? "; con Pro, hasta 25." : "."}
             </p>
           ) : (
             <Link href="/crear" className={buttonVariants()}>

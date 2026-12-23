@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus, Trash2, Upload } from "lucide-react";
-import { uid, videoEmbedUrl, type Block } from "@/lib/site-schema";
+import { embedUrl, isStripePaymentLink, uid, videoEmbedUrl, type Block } from "@/lib/site-schema";
 import { imageFileToDataUrl } from "@/lib/image-file";
 import { uploadImageDataUrl } from "@/lib/supabase/upload-image";
 import { cn } from "@/lib/utils";
@@ -402,6 +402,94 @@ export function BlockFields({
           )}
           <Field label="Título del vídeo (accesibilidad)">
             <input className={inputClass} value={block.title} maxLength={200} onChange={(e) => set({ title: e.target.value })} />
+          </Field>
+        </>
+      )}
+
+      {block.type === "formulario" && (
+        <>
+          <Segmented
+            label="Tipo de formulario"
+            value={block.variant}
+            onChange={(variant) => set({ variant })}
+            options={[
+              { value: "contacto", label: "Contacto" },
+              { value: "newsletter", label: "Newsletter" },
+            ]}
+          />
+          <Field label="Título">
+            <input className={inputClass} value={block.title} maxLength={200} onChange={(e) => set({ title: e.target.value })} />
+          </Field>
+          <Field label="Texto del botón">
+            <input className={inputClass} value={block.buttonLabel} maxLength={60} onChange={(e) => set({ buttonLabel: e.target.value })} />
+          </Field>
+          <Field label="Mensaje al enviar">
+            <input className={inputClass} value={block.successText} maxLength={300} onChange={(e) => set({ successText: e.target.value })} />
+          </Field>
+          <p className="text-xs leading-relaxed text-muted">
+            Los envíos llegan a «Mis sitios → Envíos». Incluye consentimiento RGPD y antispam.
+          </p>
+        </>
+      )}
+
+      {block.type === "mapa" && (
+        <>
+          <Field label="Lugar (texto visible)">
+            <input className={inputClass} value={block.place} maxLength={200} placeholder="Calle Mayor 1, Burgos" onChange={(e) => set({ place: e.target.value })} />
+          </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Latitud">
+              <input className={inputClass} inputMode="decimal" value={block.lat ?? ""} placeholder="42.3409"
+                onChange={(e) => set({ lat: e.target.value === "" ? null : Number(e.target.value.replace(",", ".")) })} />
+            </Field>
+            <Field label="Longitud">
+              <input className={inputClass} inputMode="decimal" value={block.lng ?? ""} placeholder="-3.6997"
+                onChange={(e) => set({ lng: e.target.value === "" ? null : Number(e.target.value.replace(",", ".")) })} />
+            </Field>
+          </div>
+          <p className="text-xs leading-relaxed text-muted">
+            Busca tu lugar en openstreetmap.org, clic derecho → «Mostrar dirección»: las
+            coordenadas salen en la URL. Mapa © OpenStreetMap.
+          </p>
+        </>
+      )}
+
+      {(block.type === "calendario" || block.type === "embed") && (
+        <>
+          <Field label={block.type === "calendario" ? "URL de incrustación de Google Calendar" : "URL a incrustar"}>
+            <input className={inputClass} value={block.url}
+              placeholder={block.type === "calendario" ? "https://calendar.google.com/calendar/embed?src=…" : "https://open.spotify.com/embed/…"}
+              onChange={(e) => set({ url: e.target.value })} />
+          </Field>
+          {block.url && !embedUrl(block.url) && (
+            <p role="alert" className="text-xs text-accent">
+              Esa URL no está en la lista permitida (Google Calendar, OpenStreetMap, Spotify,
+              SoundCloud, YouTube o Vimeo).
+            </p>
+          )}
+          <Field label="Título (accesibilidad)">
+            <input className={inputClass} value={block.title} maxLength={200} onChange={(e) => set({ title: e.target.value })} />
+          </Field>
+        </>
+      )}
+
+      {block.type === "pago" && (
+        <>
+          <Field label="Texto del botón">
+            <input className={inputClass} value={block.label} maxLength={80} onChange={(e) => set({ label: e.target.value })} />
+          </Field>
+          <Field label="Enlace de pago de Stripe">
+            <input className={inputClass} value={block.url} placeholder="https://buy.stripe.com/…"
+              onChange={(e) => set({ url: e.target.value })} />
+          </Field>
+          {block.url && !isStripePaymentLink(block.url) && (
+            <p role="alert" className="text-xs text-accent">
+              Debe ser un enlace de pago de Stripe (buy.stripe.com). Se crea en tu panel de
+              Stripe → Payment Links, sin código.
+            </p>
+          )}
+          <Field label="Nota bajo el botón">
+            <input className={inputClass} value={block.note} maxLength={200} onChange={(e) => set({ note: e.target.value })} />
           </Field>
         </>
       )}

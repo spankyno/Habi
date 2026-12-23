@@ -103,7 +103,50 @@ export const blockSchema = z.discriminatedUnion("type", [
     url: safeUrl,
     title: z.string().max(200),
   }),
+  // ── Bloques Pro (fase 4): se prueban en el editor, se piden al publicar ──
+  z.object({
+    ...base,
+    type: z.literal("formulario"),
+    variant: z.enum(["contacto", "newsletter"]),
+    title: z.string().max(200),
+    buttonLabel: z.string().max(60),
+    successText: z.string().max(300),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("mapa"),
+    size: blockSize,
+    place: z.string().max(200),
+    lat: z.number().min(-90).max(90).nullable(),
+    lng: z.number().min(-180).max(180).nullable(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("calendario"),
+    size: blockSize,
+    url: safeUrl,
+    title: z.string().max(200),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("pago"),
+    label: z.string().max(80),
+    url: safeUrl,
+    note: z.string().max(200),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("embed"),
+    size: blockSize,
+    url: safeUrl,
+    title: z.string().max(200),
+  }),
 ]);
+
+/** Bloques que exigen plan Pro para publicar. */
+export const proBlockTypes: Block["type"][] = [
+  "formulario", "mapa", "calendario", "pago", "embed",
+];
 
 export type Block = z.infer<typeof blockSchema>;
 export type BlockType = Block["type"];
@@ -211,6 +254,44 @@ export function videoEmbedUrl(url: string): string | null {
   }
 }
 
+/** URL incrustable segura (lista blanca), o null. Nunca iframe arbitrario. */
+export function embedUrl(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:") return null;
+    const host = u.hostname.replace(/^www\./, "");
+    if (host === "openstreetmap.org" && u.pathname.startsWith("/export/embed.html"))
+      return u.toString();
+    if (host === "calendar.google.com" && u.pathname.startsWith("/calendar/embed"))
+      return u.toString();
+    if (host === "open.spotify.com" && u.pathname.startsWith("/embed/"))
+      return u.toString();
+    if (host === "w.soundcloud.com" && u.pathname.startsWith("/player"))
+      return u.toString();
+    return videoEmbedUrl(url);
+  } catch {
+    return null;
+  }
+}
+
+/** URL de mapa OpenStreetMap a partir de coordenadas, o null. */
+export function mapEmbedUrl(lat: number | null, lng: number | null): string | null {
+  if (lat === null || lng === null) return null;
+  const d = 0.01;
+  const bbox = [lng - d, lat - d / 2, lng + d, lat + d / 2].join(",");
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}`;
+}
+
+/** Enlace de pago válido: solo Stripe Payment Links. */
+export function isStripePaymentLink(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname === "buy.stripe.com";
+  } catch {
+    return false;
+  }
+}
+
 export function createBlock(type: BlockType): Block {
   const baseFields = { id: uid(), align: "izquierda" as const, spacing: "normal" as const };
   switch (type) {
@@ -264,6 +345,19 @@ export function createBlock(type: BlockType): Block {
       };
     case "video":
       return { ...baseFields, type, size: "normal", url: "", title: "Vídeo" };
+    case "formulario":
+      return {
+        ...baseFields, type, variant: "contacto", title: "Escríbeme",
+        buttonLabel: "Enviar", successText: "Gracias. Te responderé lo antes posible.",
+      };
+    case "mapa":
+      return { ...baseFields, type, size: "normal", place: "", lat: null, lng: null };
+    case "calendario":
+      return { ...baseFields, type, size: "normal", url: "", title: "Calendario" };
+    case "pago":
+      return { ...baseFields, type, label: "Pagar con tarjeta", url: "", note: "Pago seguro con Stripe." };
+    case "embed":
+      return { ...baseFields, type, size: "normal", url: "", title: "Contenido incrustado" };
   }
 }
 

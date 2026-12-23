@@ -18,7 +18,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https:",
   "font-src 'self'",
-  "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
+  "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.openstreetmap.org https://calendar.google.com https://open.spotify.com https://w.soundcloud.com",
   `connect-src 'self' ${supabaseOrigin} ${supabaseWs}`.trim(),
   "object-src 'none'",
   "base-uri 'self'",

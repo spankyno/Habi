@@ -22,7 +22,7 @@ const proFeatures = [
   "Iconos, fondos y fuentes extra",
   "Formularios de contacto y newsletter",
   "Widgets: mapa, calendario, pagos e incrustaciones",
-  "Dominio personalizado con SSL",
+  "Dominio personalizado (fase 5)",
 ];
 
 export function Pricing() {
@@ -93,8 +93,8 @@ export function Pricing() {
               </li>
             ))}
           </ul>
-          <Link href="/crear" className={cn(buttonVariants(), "mt-8 w-full")}>
-            Empezar gratis y mejorar luego
+          <Link href="/pro" className={cn(buttonVariants(), "mt-8 w-full")}>
+            Pasar a Pro
           </Link>
         </section>
       </div>

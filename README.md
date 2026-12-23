@@ -4,7 +4,7 @@ Creador de sitios web de una sola página, sin código. Diseño, plantillas y te
 100 % originales. Interfaz en español, preparada para otros idiomas
 (`lib/i18n/`).
 
-**Estado: fase 3 de 5** — cuentas, panel «Mis sitios» y publicación Free.
+**Estado: fase 4 de 5** — Stripe y funciones Pro (modo de prueba primero).
 Desplegado en https://habi-unera.vercel.app/ (Vercel, cuenta gratuita).
 Todas las cuentas usadas serán gratuitas de momento. Cada fase se detiene
 para que el autor la pruebe antes de seguir.
@@ -43,11 +43,15 @@ para que el autor la pruebe antes de seguir.
    y enlace de denuncia de abusos. Sin clave service_role. Sin configurar
    Supabase, la app sigue funcionando sin cuentas como en la fase 2.
    Configuración: ver «Fase 3: conectar Supabase (gratuito)» más abajo.
-4. **Stripe y funciones Pro**
-   Checkout, portal de cliente y webhooks verificados. Plantillas completas,
-   formularios (contacto/newsletter, antispam y consentimiento RGPD),
-   widgets e incrustaciones en iframe con sandbox en dominio separado.
-   Al cancelar Pro no se borra nada: se desactivan las funciones de pago.
+4. **Stripe y funciones Pro** ✅ (esta entrega)
+   Checkout y portal de cliente por la API REST de Stripe (sin SDK),
+   webhook con firma verificada que cambia el plan mediante un RPC con
+   secreto propio (sin clave service_role), página `/pro`, bloques Pro
+   (formulario con antispam y consentimiento RGPD, mapa OpenStreetMap,
+   calendario, pago con Payment Link y embed de lista blanca), bandeja de
+   envíos en «Mis sitios → Envíos» y cancelación sin borrar nada.
+   Configuración: ver «Fase 4: conectar Stripe (modo de prueba)» más abajo.
+
 5. **Dominios personalizados, rendimiento y seguridad**
    Dominio propio con SSL, subdominios, Lighthouse móvil ≥ 90 en páginas
    publicadas, revisión de seguridad, enlace de denuncia de abusos y
@@ -137,6 +141,37 @@ Tras añadirlas, lanza el workflow a mano una vez (**Actions → Keep Supabase
 Alive → Run workflow**) y comprueba que termina en verde. Aviso: GitHub puede
 desactivar los workflows programados de un repositorio público tras 60 días
 sin actividad en el repo; si llega ese aviso, basta reactivarlo en Actions.
+
+## Fase 4: conectar Stripe (modo de prueba)
+
+Sin estos pasos, `/pro` avisa de que los pagos no están conectados y los
+bloques Pro se pueden probar en el editor sin pagar.
+
+1. Crea la cuenta en [stripe.com](https://stripe.com) y trabaja en
+   **modo de prueba** (interruptor «Test mode» / «Modo de prueba»).
+2. **Desarrolladores → Claves API**: copia la clave secreta de prueba
+   (`sk_test_…`).
+3. Genera un secreto propio largo y aleatorio (gestor de contraseñas,
+   40+ caracteres). En Supabase → SQL Editor, tras reejecutar
+   `supabase/schema.sql` completo, insértalo:
+   `insert into private.app_secrets (name, value) values ('webhook_secret', 'TU_SECRETO') on conflict (name) do update set value = excluded.value;`
+4. En **Vercel → Environment Variables** añade (solo servidor):
+   - `STRIPE_SECRET_KEY` = la `sk_test_…`
+   - `HABI_WEBHOOK_SECRET` = el secreto del paso 3
+   - `STRIPE_WEBHOOK_SECRET` = el del paso 5 (vuelve aquí tras crearlo)
+5. En Stripe → **Desarrolladores → Webhooks → Añadir endpoint**:
+   URL `https://habi-unera.vercel.app/api/stripe/webhook`, eventos
+   `checkout.session.completed`, `customer.subscription.updated` y
+   `customer.subscription.deleted`. Copia el secreto de firma (`whsec_…`)
+   a `STRIPE_WEBHOOK_SECRET` en Vercel.
+6. En Stripe → **Configuración → Facturación → Portal de cliente**:
+   actívalo y permite cancelar suscripciones.
+7. Redespliega en Vercel y prueba en `/pro` con la tarjeta de prueba
+   `4242 4242 4242 4242`, fecha futura y cualquier CVC. Tu cuenta debe
+   pasar a Pro en segundos; cancela desde el portal y comprueba que al
+   terminar el periodo vuelve a Free sin perder sitios.
+8. Para cobrar de verdad: repetir con claves `sk_live_…`, webhook en modo
+   real y datos fiscales/bancarios en Stripe. No mezclar modos.
 
 ## Seguridad (revisión v0.3.4, antes de la fase 4)
 

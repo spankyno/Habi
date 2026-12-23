@@ -1,5 +1,5 @@
 import { plans, type PlanId } from "@/lib/config";
-import type { SiteDocument } from "@/lib/site-schema";
+import { proBlockTypes, type SiteDocument } from "@/lib/site-schema";
 
 /** Reglas de publicación compartidas por interfaz y servidor.
  *  El servidor siempre vuelve a comprobarlas: la interfaz solo avisa. */
@@ -21,12 +21,19 @@ export function checkPublish(doc: SiteDocument, userPlan: PlanId): PublishCheck 
     return { ok: false, reason: "Esa dirección está reservada. Elige otra." };
   if (doc.blocks.length === 0)
     return { ok: false, reason: "Añade al menos un bloque antes de publicar." };
+  if (userPlan === "free" && doc.blocks.some((b) => proBlockTypes.includes(b.type)))
+    return {
+      ok: false,
+      needsPro: true,
+      reason:
+        "Tu página usa bloques Pro (formulario, mapa, calendario, pago o embed). Puedes seguir probándolos en el editor; para publicar necesitas el plan Pro o quitar esos bloques.",
+    };
   if (doc.plan === "pro" && userPlan === "free")
     return {
       ok: false,
       needsPro: true,
       reason:
-        "Esta plantilla es Pro. Puedes seguir editándola gratis; para publicarla necesitarás el plan Pro (llega en la fase 4) o cambiar a una plantilla gratuita.",
+        "Esta plantilla es Pro. Puedes seguir editándola gratis; para publicarla necesitas el plan Pro o cambiar a una plantilla gratuita.",
     };
   const bytes = new Blob([JSON.stringify(doc)]).size;
   if (bytes > 3_000_000)

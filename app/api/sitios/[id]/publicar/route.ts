@@ -47,6 +47,14 @@ export async function POST(request: Request, { params }: Context) {
     .single();
   if (versionError) return dbError(versionError);
 
+  // Solo queda viva la versión recién publicada: si el slug cambió,
+  // la dirección anterior deja de servir el contenido viejo.
+  await supabase
+    .from("published_versions")
+    .delete()
+    .eq("site_id", id)
+    .neq("id", version.id);
+
   const { error: markError } = await supabase
     .from("sites")
     .update({ status: "published", published_version_id: version.id })
