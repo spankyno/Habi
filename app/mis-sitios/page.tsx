@@ -45,8 +45,8 @@ export default async function MisSitiosPage() {
   } = await supabase!.auth.getUser();
   if (!user) redirect("/entrar?next=/mis-sitios");
 
-  const [{ data: profile }, { data: sites }] = await Promise.all([
-    supabase!.from("profiles").select("plan").eq("id", user.id).single(),
+  const [{ data: profile }, { data: sites, error: sitesError }] = await Promise.all([
+    supabase!.from("profiles").select("plan").eq("id", user.id).maybeSingle(),
     supabase!
       .from("sites")
       .select("id, name, slug, status, content, updated_at")
@@ -88,6 +88,14 @@ export default async function MisSitiosPage() {
       <div className="mt-10">
         <ClaimLocalDraft />
       </div>
+
+      {sitesError && (
+        <p role="alert" className="mb-8 rounded-3xl border border-accent bg-accent-soft/50 p-6 text-sm leading-relaxed">
+          No se han podido cargar tus sitios ({sitesError.message}). Si acabas de crear el
+          proyecto de Supabase, comprueba que ejecutaste <code>supabase/schema.sql</code> completo
+          y recarga esta página.
+        </p>
+      )}
 
       {list.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-line p-10 text-center">
