@@ -173,6 +173,7 @@ function BlockContent({ block, doc, editing }: { block: Block; doc: SiteDocument
         <div className={wrap}>
           <a
             href={safeHref(block.url)}
+            rel="ugc nofollow noopener noreferrer"
             onClick={prevent}
             className="inline-block rounded-full px-6 py-3 text-sm font-semibold transition-opacity duration-[180ms] hover:opacity-90"
             style={styles}
@@ -190,6 +191,7 @@ function BlockContent({ block, doc, editing }: { block: Block; doc: SiteDocument
               <li key={l.id}>
                 <a
                   href={safeHref(l.url)}
+                  rel="ugc nofollow noopener noreferrer"
                   onClick={prevent}
                   className="inline-block rounded-full border px-4 py-2 text-sm font-medium transition-opacity duration-[180ms] hover:opacity-80"
                   style={{ borderColor: s.soft, background: s.soft, color: s.ink }}

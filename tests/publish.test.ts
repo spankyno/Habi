@@ -52,3 +52,22 @@ describe("reglas de publicación", () => {
     expect(checkSiteLimit(25, "pro").ok).toBe(false);
   });
 });
+
+describe("seguridad de contenido", () => {
+  it("rechaza imágenes por http y acepta https", () => {
+    const doc = templateToDocument(templates[0]);
+    const image = doc.blocks.find((b) => b.type === "imagen")!;
+    if ("src" in image) image.src = "http://ejemplo.com/foto.jpg";
+    expect(parseSiteDocument(doc).success).toBe(false);
+    if ("src" in image) image.src = "https://ejemplo.com/foto.jpg";
+    expect(parseSiteDocument(doc).success).toBe(true);
+  });
+
+  it("los slugs de suplantación están reservados", () => {
+    const doc = templateToDocument(templates[0], "Soporte");
+    doc.slug = "soporte";
+    expect(checkPublish(doc, "free").ok).toBe(false);
+    doc.slug = "oficial";
+    expect(checkPublish(doc, "free").ok).toBe(false);
+  });
+});

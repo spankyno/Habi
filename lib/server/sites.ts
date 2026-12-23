@@ -26,6 +26,13 @@ export async function getUserPlan(
 }
 
 export function parseDoc(input: unknown): { doc: SiteDocument } | { error: NextResponse } {
+  if (JSON.stringify(input ?? "").length > 3_000_000)
+    return {
+      error: NextResponse.json(
+        { error: "El sitio pesa demasiado. Reduce el tamaño de las imágenes." },
+        { status: 413 },
+      ),
+    };
   const parsed = parseSiteDocument(input);
   if (!parsed.success)
     return {

@@ -138,6 +138,40 @@ Alive → Run workflow**) y comprueba que termina en verde. Aviso: GitHub puede
 desactivar los workflows programados de un repositorio público tras 60 días
 sin actividad en el repo; si llega ese aviso, basta reactivarlo en Actions.
 
+## Seguridad (revisión v0.3.4, antes de la fase 4)
+
+Corregido en código y en `supabase/schema.sql` (reejecutarlo completo aplica
+el endurecimiento; es seguro repetirlo):
+
+- **Acceso directo por la API REST de Supabase cerrado**: publicar exige que
+  el slug sea el del propio sitio y que el plan publicado sea el real del
+  dueño (antes se podía secuestrar el slug de otro o publicar como Pro);
+  el perfil solo puede crearse como Free; tamaño de contenido máximo 3 MB y
+  slugs reservados también en base de datos; máximo 60 publicaciones/hora.
+- **Imágenes**: bucket limitado a formatos de imagen y 2 MB, sin poder
+  listar su contenido; en el editor, imágenes solo por https.
+- **Cabeceras**: CSP ajustada a lo que Habi usa (vídeo solo YouTube sin
+  cookies/Vimeo, conexión solo Supabase), COOP, anti-clickjacking, nosniff.
+- **CSRF**: las mutaciones de la API exigen mismo origen.
+- **Anti-spam SEO**: enlaces de usuario con `rel="ugc nofollow"`.
+- El middleware de sesión ya no corre en landing ni páginas publicadas.
+
+Pendiente de configurar en paneles (gratis, decisión del autor):
+
+1. **Supabase → Authentication → Rate Limits**: bajar los límites de correo
+   y registro a valores prudentes.
+2. **CAPTCHA en registro** (Turnstile de Cloudflare, gratuito): Supabase
+   Auth lo soporta; requiere clave de sitio y secreto. Recomendado antes de
+   abrir Habi al público, junto con SMTP propio (fase 5).
+3. **Retirada de abusos**: ante una denuncia, en Supabase → Table Editor →
+   `published_versions` se borra la versión del slug denunciado (la URL deja
+   de servir al instante) y, si procede, el sitio y la cuenta en
+   Authentication → Users.
+
+Riesgos aceptados por ahora: cuentas múltiples con correos desechables
+(mitigación: CAPTCHA + límites), suplantación por slug parecido (denuncia y
+retirada manual) y cuota gratuita de Supabase/Vercel ante un pico de abuso.
+
 ## Estructura
 
 ```

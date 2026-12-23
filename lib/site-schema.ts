@@ -27,7 +27,7 @@ const imageSrc = z
   .string()
   .max(2_500_000)
   .refine(
-    (v) => v === "" || /^https?:\/\//i.test(v) || /^data:image\/(png|jpeg|webp|gif);base64,/i.test(v),
+    (v) => v === "" || /^https:\/\//i.test(v) || /^data:image\/(png|jpeg|webp|gif);base64,/i.test(v),
     "Imagen no permitida",
   );
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Color no válido");

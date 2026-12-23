@@ -312,6 +312,7 @@ export function Editor() {
   async function importJson(file: File | undefined) {
     if (!file) return;
     try {
+      if (file.size > 3_000_000) throw new Error("too-big");
       const parsed = parseSiteDocument(JSON.parse(await file.text()));
       if (!parsed.success) {
         setNotice("Ese archivo no es un sitio de Habi válido.");

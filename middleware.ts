@@ -2,8 +2,23 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAnonKey, supabaseConfigured, supabaseUrl } from "@/lib/supabase/config";
 
-/** Refresca la sesión de Supabase en cada petición (patrón oficial @supabase/ssr). */
+/**
+ * Solo corre donde hace falta sesión (cuenta, editor y API), no en la
+ * landing ni en las páginas publicadas: menos llamadas a Supabase Auth,
+ * páginas públicas cacheables y menos superficie de abuso.
+ * Además, defensa CSRF: las mutaciones de la API exigen mismo origen.
+ */
 export async function middleware(request: NextRequest) {
+  if (
+    request.nextUrl.pathname.startsWith("/api/") &&
+    !["GET", "HEAD", "OPTIONS"].includes(request.method)
+  ) {
+    const origin = request.headers.get("origin");
+    if (origin && origin !== request.nextUrl.origin) {
+      return NextResponse.json({ error: "Origen no permitido." }, { status: 403 });
+    }
+  }
+
   let response = NextResponse.next({ request });
   if (!supabaseConfigured) return response;
 
@@ -25,5 +40,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|og-image.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: ["/api/:path*", "/auth/:path*", "/editor", "/entrar", "/mis-sitios"],
 };

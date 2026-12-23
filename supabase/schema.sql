@@ -38,10 +38,13 @@ create table if not exists public.published_versions (
 );
 create index if not exists published_slug_idx on public.published_versions (slug, created_at desc);
 
-alter table public.sites
-  add constraint sites_published_version_fk
-  foreign key (published_version_id) references public.published_versions (id)
-  on delete set null;
+do $$ begin
+  alter table public.sites
+    add constraint sites_published_version_fk
+    foreign key (published_version_id) references public.published_versions (id)
+    on delete set null;
+exception when duplicate_object then null;
+end $$;
 
 -- Plantillas (catálogo; hoy viven en el código, tabla lista para la fase 4)
 create table if not exists public.templates (
@@ -139,6 +142,11 @@ alter table public.subscriptions enable row level security;
 drop policy if exists "perfil propio: leer" on public.profiles;
 create policy "perfil propio: leer" on public.profiles
   for select using (auth.uid() = id);
+-- Red de seguridad: si una cuenta se creó antes de ejecutar este esquema,
+-- la app puede crear su perfil (solo el suyo, plan free por defecto).
+drop policy if exists "perfil propio: crear" on public.profiles;
+create policy "perfil propio: crear" on public.profiles
+  for insert with check (auth.uid() = id);
 
 drop policy if exists "sitios propios: todo" on public.sites;
 create policy "sitios propios: todo" on public.sites
@@ -151,6 +159,13 @@ create policy "publicadas: lectura pública" on public.published_versions
 drop policy if exists "publicadas: escribe el dueño" on public.published_versions;
 create policy "publicadas: escribe el dueño" on public.published_versions
   for insert with check (
+    exists (select 1 from public.sites s where s.id = site_id and s.owner_id = auth.uid())
+  );
+-- Al republicar (sobre todo si cambia el slug) la app borra las versiones
+-- anteriores: sin esto la URL antigua seguiría viva con el contenido viejo.
+drop policy if exists "publicadas: borra el dueño" on public.published_versions;
+create policy "publicadas: borra el dueño" on public.published_versions
+  for delete using (
     exists (select 1 from public.sites s where s.id = site_id and s.owner_id = auth.uid())
   );
 
@@ -196,3 +211,84 @@ create policy "imágenes: borra el dueño" on storage.objects
     bucket_id = 'site-images'
     and auth.uid()::text = (storage.foldername(name))[1]
   );
+
+-- ── Endurecimiento de seguridad (v0.3.4) ─────────────────────────────
+-- Reejecutar este archivo completo aplica también esta sección.
+-- Cierra el acceso directo por la API REST de Supabase saltándose la app:
+-- sin esto, un usuario con su sesión podría publicar con plan «pro»,
+-- secuestrar el slug de otro insertando una versión más reciente, o
+-- crearse el perfil ya como Pro.
+
+-- El perfil solo puede crearse como Free; Pro solo lo concede Stripe (fase 4)
+drop policy if exists "perfil propio: crear" on public.profiles;
+create policy "perfil propio: crear" on public.profiles
+  for insert with check (
+    auth.uid() = id and plan = 'free' and stripe_customer_id is null
+  );
+
+-- Publicar solo el propio sitio, con su slug y con el plan real del dueño
+drop policy if exists "publicadas: escribe el dueño" on public.published_versions;
+create policy "publicadas: escribe el dueño" on public.published_versions
+  for insert with check (
+    exists (
+      select 1
+      from public.sites s
+      join public.profiles p on p.id = s.owner_id
+      where s.id = site_id
+        and s.owner_id = auth.uid()
+        and s.slug = slug
+        and p.plan = plan_at_publish
+    )
+  );
+
+-- Tamaño máximo de contenido y slugs reservados, también por API directa
+do $$ begin
+  alter table public.sites
+    add constraint sites_content_size check (pg_column_size(content) <= 3000000);
+exception when duplicate_object then null;
+end $$;
+do $$ begin
+  alter table public.published_versions
+    add constraint published_content_size check (pg_column_size(content) <= 3000000);
+exception when duplicate_object then null;
+end $$;
+do $$ begin
+  alter table public.sites
+    add constraint sites_slug_not_reserved check (slug not in (
+      'admin','administrador','api','auth','ayuda','blog','crear','cuenta',
+      'editor','entrar','habi','licencia','login','mis-sitios','oficial','p',
+      'precios','privacidad','registro','soporte','acerca-de','www'
+    ));
+exception when duplicate_object then null;
+end $$;
+
+-- Freno antiabuso: máximo 60 publicaciones por hora y cuenta
+create or replace function public.enforce_publish_rate()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  recent int;
+begin
+  select count(*) into recent
+  from public.published_versions pv
+  join public.sites s on s.id = pv.site_id
+  where s.owner_id = (select owner_id from public.sites where id = new.site_id)
+    and pv.created_at > now() - interval '1 hour';
+  if recent >= 60 then
+    raise exception 'publish_rate_limited' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists published_rate on public.published_versions;
+create trigger published_rate
+  before insert on public.published_versions
+  for each row execute function public.enforce_publish_rate();
+
+-- Imágenes: solo formatos de imagen y máximo 2 MB por archivo.
+-- Sin política de lectura pública: las URL públicas siguen funcionando,
+-- pero nadie puede listar/enumerar los archivos del bucket.
+update storage.buckets
+set file_size_limit = 2097152,
+    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+where id = 'site-images';
+drop policy if exists "imágenes: lectura pública" on storage.objects;

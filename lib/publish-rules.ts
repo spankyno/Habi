@@ -5,8 +5,9 @@ import type { SiteDocument } from "@/lib/site-schema";
  *  El servidor siempre vuelve a comprobarlas: la interfaz solo avisa. */
 
 export const reservedSlugs = new Set([
-  "admin", "api", "auth", "crear", "editor", "entrar", "habi", "licencia",
-  "mis-sitios", "p", "precios", "privacidad", "acerca-de", "www",
+  "admin", "administrador", "api", "auth", "ayuda", "blog", "crear", "cuenta",
+  "editor", "entrar", "habi", "licencia", "login", "mis-sitios", "oficial",
+  "p", "precios", "privacidad", "registro", "soporte", "acerca-de", "www",
 ]);
 
 export type PublishCheck =

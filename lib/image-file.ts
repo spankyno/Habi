@@ -5,6 +5,7 @@
  */
 export async function imageFileToDataUrl(file: File, maxSide = 1400): Promise<string> {
   if (!file.type.startsWith("image/")) throw new Error("El archivo no es una imagen.");
+  if (file.size > 15_000_000) throw new Error("La imagen pesa más de 15 MB.");
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const width = Math.round(bitmap.width * scale);

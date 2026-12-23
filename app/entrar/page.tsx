@@ -18,7 +18,7 @@ function Entrar() {
     const supabase = createClient();
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) router.replace(next.startsWith("/") ? next : "/mis-sitios");
+      if (data.session) router.replace(next.startsWith("/") && !next.startsWith("//") ? next : "/mis-sitios");
     });
   }, [next, router]);
   const [email, setEmail] = useState("");
