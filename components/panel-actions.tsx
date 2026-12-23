@@ -21,7 +21,6 @@ export function SiteActions({
   status: string;
   name: string;
 }) {
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -36,7 +35,7 @@ export function SiteActions({
       setError(data?.error ?? "Algo ha fallado. Inténtalo de nuevo.");
       return;
     }
-    router.refresh();
+    window.location.reload();
   }
 
   return (
