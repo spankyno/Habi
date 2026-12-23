@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus, Trash2, Upload } from "lucide-react";
 import { uid, videoEmbedUrl, type Block } from "@/lib/site-schema";
 import { imageFileToDataUrl } from "@/lib/image-file";
+import { uploadImageDataUrl } from "@/lib/supabase/upload-image";
 import { cn } from "@/lib/utils";
 
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -65,7 +66,8 @@ function ImagePicker({
   async function onFile(file: File | undefined) {
     if (!file) return;
     try {
-      onChange(await imageFileToDataUrl(file));
+      const dataUrl = await imageFileToDataUrl(file);
+      onChange((await uploadImageDataUrl(dataUrl)) ?? dataUrl);
       setError("");
     } catch {
       setError("No se pudo leer esa imagen. Prueba con un JPG o PNG.");
@@ -104,7 +106,7 @@ function ImagePicker({
           {error}
         </p>
       )}
-      <p className="text-xs text-muted">Se reduce en tu navegador y se guarda en el borrador local.</p>
+      <p className="text-xs text-muted">Se reduce en tu navegador; con sesión se sube a tu almacenamiento, sin sesión queda en el borrador local.</p>
     </div>
   );
 }
@@ -402,6 +404,19 @@ export function BlockFields({
             <input className={inputClass} value={block.title} maxLength={200} onChange={(e) => set({ title: e.target.value })} />
           </Field>
         </>
+      )}
+
+      {"size" in block && (
+        <Segmented
+          label="Tamaño"
+          value={block.size}
+          onChange={(size) => set({ size })}
+          options={[
+            { value: "pequeno", label: "Pequeño" },
+            { value: "normal", label: "Normal" },
+            { value: "grande", label: "Grande" },
+          ]}
+        />
       )}
 
       <div className="grid grid-cols-2 gap-4 border-t border-line pt-5">

@@ -48,7 +48,7 @@ export function SiteRenderer({
 
   return (
     <div
-      className="min-h-full w-full transition-colors duration-[180ms]"
+      className="min-h-full w-full overflow-x-clip transition-colors duration-[180ms]"
       style={{ background: s.bg, color: s.ink, fontFamily: fonts.body, ...pattern }}
     >
       <div className={cn("mx-auto flex w-full flex-col px-6 py-12 sm:px-10", widthClass[s.width], densityGap[s.density])}>
@@ -79,6 +79,20 @@ export function SiteRenderer({
 }
 
 function BlockView({ block, doc, editing }: { block: Block; doc: SiteDocument; editing: boolean }) {
+  const node = <BlockContent block={block} doc={doc} editing={editing} />;
+  if (!("size" in block)) return node;
+  // Presets de tamaño: pequeño centrado, normal al ancho del contenido y
+  // grande a sangre hasta el borde de la página. Sin píxeles que romper.
+  const style: React.CSSProperties =
+    block.size === "pequeno"
+      ? { width: "62%", marginInline: "auto" }
+      : block.size === "grande"
+        ? { width: "calc(100% + 3rem)", marginLeft: "-1.5rem" }
+        : { width: "100%" };
+  return <div style={style}>{node}</div>;
+}
+
+function BlockContent({ block, doc, editing }: { block: Block; doc: SiteDocument; editing: boolean }) {
   const s = doc.style;
   const fonts = fontPairs[s.fontPair];
   const alignClass = block.align === "centro" ? "text-center items-center" : "text-left items-start";

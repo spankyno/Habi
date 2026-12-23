@@ -6,6 +6,7 @@ import { Menu, X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { buttonVariants } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { AuthNav } from "@/components/auth-nav";
 
 const links = [
   { href: "/#plantillas", label: t.nav.plantillas },
@@ -44,6 +45,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-1">
+          <AuthNav />
           <ThemeToggle />
           <Link href="/crear" className={buttonVariants({ size: "sm" })}>
             {t.nav.crearGratis}
@@ -71,6 +73,13 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
+          <Link
+            href="/mis-sitios"
+            onClick={() => setOpen(false)}
+            className="block rounded-lg px-3 py-3 text-base hover:bg-surface"
+          >
+            Mis sitios
+          </Link>
         </nav>
       )}
     </header>

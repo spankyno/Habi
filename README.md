@@ -4,7 +4,7 @@ Creador de sitios web de una sola página, sin código. Diseño, plantillas y te
 100 % originales. Interfaz en español, preparada para otros idiomas
 (`lib/i18n/`).
 
-**Estado: fase 2 de 5** — editor con plantillas y vista responsive.
+**Estado: fase 3 de 5** — cuentas, panel «Mis sitios» y publicación Free.
 Desplegado en https://habi-unera.vercel.app/ (Vercel, cuenta gratuita).
 Todas las cuentas usadas serán gratuitas de momento. Cada fase se detiene
 para que el autor la pruebe antes de seguir.
@@ -20,7 +20,7 @@ para que el autor la pruebe antes de seguir.
    landing con demo interactiva del editor, galería de plantillas, precios
    Free/Pro, FAQ, página «Acerca de» split-screen, privacidad, licencia,
    og-image 1200×630 y pie de página del autor.
-2. **Editor con plantillas y vista responsive** ✅ (esta entrega, ruta `/editor`)
+2. **Editor con plantillas y vista responsive** ✅ (ruta `/editor`, en producción)
    Bloques (texto, imagen, botón, enlaces sociales, separador, contenedor,
    columnas, galería, vídeo), añadir con «+», arrastrar con dnd-kit (y flechas
    para teclado), duplicar, borrar, estilos globales (paleta, colores,
@@ -31,12 +31,18 @@ para que el autor la pruebe antes de seguir.
    El contenido es un JSON versionado validado con zod (`lib/site-schema.ts`);
    el mismo esquema validará en el servidor en la fase 3. Las imágenes se
    reducen en el navegador y viven en el borrador local hasta la fase 3.
-   «Publicar» explica que cuentas y publicación llegan en la fase 3.
-3. **Cuentas, panel y publicación con límites Free**
-   Supabase Auth (Google y enlace mágico), tablas con RLS, panel «Mis sitios»
-   (miniaturas, estado, uso del plan), reclamación del borrador anónimo al
-   registrarse, publicación con URL y marca de agua insertada al renderizar.
-   Límites validados en el servidor.
+   Tamaño por presets (pequeño/normal/grande) en contenedor, imagen,
+   galería, vídeo y columnas: sin pestaña «avanzado» ni píxeles, por
+   sencillez. Los borradores de la fase 2 siguen siendo válidos.
+3. **Cuentas, panel y publicación con límites Free** ✅ (esta entrega)
+   Supabase Auth (Google y enlace mágico), esquema completo en
+   `supabase/schema.sql` con RLS y límite de sitios en la base de datos,
+   panel «Mis sitios» (miniaturas, estado, uso del plan, editar, duplicar,
+   ver, eliminar), reclamación del borrador anónimo al registrarse,
+   publicación en `/p/<slug>` con SEO, marca de agua decidida en el servidor
+   y enlace de denuncia de abusos. Sin clave service_role. Sin configurar
+   Supabase, la app sigue funcionando sin cuentas como en la fase 2.
+   Configuración: ver «Fase 3: conectar Supabase (gratuito)» más abajo.
 4. **Stripe y funciones Pro**
    Checkout, portal de cliente y webhooks verificados. Plantillas completas,
    formularios (contacto/newsletter, antispam y consentimiento RGPD),
@@ -82,10 +88,47 @@ npm run build
    Si llega un dominio propio, añade en Vercel la variable
    `NEXT_PUBLIC_SITE_URL` con la URL pública (sin barra final) y redespliega.
 
+## Fase 3: conectar Supabase (gratuito)
+
+Sin estos pasos la web funciona igual que en la fase 2, sin cuentas.
+Con ellos se activan registro, panel y publicación. Todo en planes gratuitos.
+
+1. Crea una cuenta en [supabase.com](https://supabase.com) y un proyecto nuevo
+   (plan Free; elige una región europea, p. ej. Frankfurt).
+2. En el proyecto: **SQL Editor → New query**, pega todo el contenido de
+   `supabase/schema.sql` y ejecútalo. Crea tablas, RLS, límites por plan y el
+   bucket de imágenes `site-images`.
+3. **Authentication → URL Configuration**: Site URL
+   `https://habi-unera.vercel.app` y en Redirect URLs añade
+   `https://habi-unera.vercel.app/auth/callback` y
+   `http://localhost:3000/auth/callback`.
+4. El **enlace mágico por correo** funciona ya (proveedor Email activado por
+   defecto; el correo sale de Supabase, con límites del plan gratuito).
+5. **Google (opcional)**: en Google Cloud Console crea credenciales OAuth
+   (tipo «Aplicación web») con URI de redirección
+   `https://<tu-proyecto>.supabase.co/auth/v1/callback`; pega Client ID y
+   secreto en Supabase → Authentication → Providers → Google y actívalo.
+   Sin este paso, el botón de Google avisa y el enlace mágico sigue valiendo.
+6. En **Vercel → tu proyecto → Settings → Environment Variables** añade:
+   - `NEXT_PUBLIC_SUPABASE_URL` = URL del proyecto (Supabase → Settings → API)
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = clave `anon` pública (misma pantalla)
+   Son públicas por diseño; la seguridad la pone RLS. No añadas la clave
+   `service_role`: Habi no la usa.
+7. Redespliega en Vercel y prueba: entra con enlace mágico, reclama tu
+   borrador en «Mis sitios» y publica. Tu página quedará en
+   `https://habi-unera.vercel.app/p/<slug>`.
+
+Notas del plan gratuito: el proyecto de Supabase se pausa tras ~1 semana sin
+uso (se reactiva desde su panel) y el correo integrado tiene límite de envíos;
+para producción seria se conectaría un SMTP propio en la fase 5.
+
 ## Estructura
 
 ```
-app/                  Rutas: /, /crear, /editor, /acerca-de, /privacidad, /licencia
+app/                  Rutas: /, /crear, /editor, /entrar, /mis-sitios,
+                      /p/<slug>, /acerca-de, /privacidad, /licencia
+app/api/sitios/       API de sitios: crear, guardar, duplicar, publicar
+supabase/schema.sql   Esquema completo con RLS (ejecutar una vez)
 components/           Cabecera, pie, tema, vista previa de plantilla
 components/landing/   Demo del editor, galería de plantillas, precios
 components/editor/    Editor (lienzo, panel contextual, campos por bloque)
@@ -109,7 +152,8 @@ tests/                Tests de planes, plantillas y pie de página
 - En la fase 3, decidir la forma de las URL publicadas: con cuenta gratuita
   de Vercel, ruta `/p/<slug>` en el dominio actual; los subdominios
   `<slug>.dominio` necesitan dominio propio con DNS comodín.
-- Fases 3-4 necesitarán cuentas gratuitas de Supabase y Stripe (modo de
-  prueba primero); se explicarán los pasos al llegar a cada fase.
+- Fase 3: crear el proyecto gratuito de Supabase y definir sus dos
+  variables en Vercel (guía arriba). Fase 4: cuenta de Stripe en modo de
+  prueba; se explicarán los pasos al llegar.
 
 Autor: Aitor Sánchez Gutiérrez. © 2026 - Todos los derechos reservados.

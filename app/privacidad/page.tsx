@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 /*
-  NOTA PARA EL AUTOR: texto provisional y fiel a las fases 1-2 (sin cuentas,
+  NOTA PARA EL AUTOR: texto provisional y fiel a las fases 1-3 (cuentas Supabase,
   sin analítica, sin cookies de seguimiento). Cuando adjuntes tu archivo
   de privacidad definitivo, se integra aquí y se amplía con cuentas,
   pagos y formularios en las fases 3-4.
@@ -22,16 +22,17 @@ const sections: { title: string; body: string[] }[] = [
     ],
   },
   {
-    title: "Qué datos se tratan en esta fase",
+    title: "Qué datos se tratan",
     body: [
-      "En la fase actual Habi no tiene cuentas de usuario ni formularios, y no usa analítica ni cookies de seguimiento. La única información que se guarda es local, en tu navegador: tu preferencia de tema claro u oscuro y, si empiezas a crear un sitio, tu borrador completo, incluidas las imágenes que subas al editor (se reducen en tu navegador). Nada de eso sale de tu dispositivo.",
-      "El alojamiento (Vercel) puede registrar datos técnicos de acceso, como la dirección IP y el navegador, para servir la página y mantener la seguridad del servicio.",
+      "Sin cuenta, Habi no usa analítica ni cookies de seguimiento. Tu preferencia de tema y tu borrador del editor, incluidas las imágenes que subas (se reducen en tu navegador), se guardan solo en tu dispositivo.",
+      "Si creas una cuenta, se tratan tu correo electrónico (para entrar con Google o enlace mágico, sin contraseñas), tus sitios y sus versiones publicadas, y las imágenes que subas a tu almacenamiento. La autenticación, la base de datos y el almacenamiento los presta Supabase; el alojamiento web, Vercel. Ambos pueden registrar datos técnicos de acceso, como la dirección IP y el navegador, para prestar y proteger el servicio.",
+      "Las páginas que publiques son públicas por definición: cualquiera con su URL puede verlas, y llevan un enlace para denunciar abusos.",
     ],
   },
   {
-    title: "Cuando existan cuentas y pagos",
+    title: "Pagos y formularios (próximas fases)",
     body: [
-      "Al incorporar registro, publicación de sitios, formularios y suscripciones, esta política se actualizará antes de activar esas funciones: qué datos se recogen, con qué base legal, cuánto tiempo se conservan, qué encargados intervienen (autenticación, base de datos y pagos) y cómo ejercer tus derechos, incluido el borrado completo de la cuenta.",
+      "Cuando lleguen las suscripciones y los formularios, esta política se actualizará antes de activarlos: encargados de pago, conservación y borrado completo de la cuenta.",
       "Los formularios que los usuarios publiquen en sus sitios pedirán consentimiento expreso a quien los rellene, conforme al RGPD.",
     ],
   },
@@ -47,7 +48,7 @@ export default function PrivacidadPage() {
   return (
     <article className="mx-auto max-w-3xl px-5 py-16">
       <h1 className="font-display text-5xl font-semibold tracking-tight">Privacidad</h1>
-      <p className="mt-4 text-muted">Última actualización: 22 de diciembre de 2026.</p>
+      <p className="mt-4 text-muted">Última actualización: 23 de diciembre de 2026.</p>
       {sections.map((s) => (
         <section key={s.title} className="mt-10">
           <h2 className="font-display text-2xl font-semibold">{s.title}</h2>

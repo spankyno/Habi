@@ -70,6 +70,8 @@ import {
 import { SiteRenderer } from "@/components/site-renderer";
 import { BlockFields, Field, Segmented, inputClass } from "@/components/editor/block-fields";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { createClient } from "@/lib/supabase/client";
+import { supabaseConfigured } from "@/lib/supabase/config";
 import { cn } from "@/lib/utils";
 
 export const SITE_KEY = "habi-sitio-v1";
@@ -127,16 +129,52 @@ export function Editor() {
   const [publishOpen, setPublishOpen] = useState(false);
   const [savedAt, setSavedAt] = useState<string>("");
   const [notice, setNotice] = useState("");
+  const [siteId, setSiteId] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [publishing, setPublishing] = useState(false);
+  const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
+  const [publishError, setPublishError] = useState("");
   const past = useRef<SiteDocument[]>([]);
   const future = useRef<SiteDocument[]>([]);
   const [, setHistoryTick] = useState(0);
   const lastPush = useRef(0);
 
   useEffect(() => {
-    const initial = loadInitial(new URLSearchParams(search.toString()));
-    setDoc(initial);
-    setSelectedId(initial.blocks[1]?.id ?? initial.blocks[0]?.id ?? null);
-    if (search.get("nuevo") === "1") router.replace("/editor");
+    let cancelled = false;
+    (async () => {
+      const params = new URLSearchParams(search.toString());
+      const supabase = createClient();
+      if (supabase) {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (!cancelled && session) setUserEmail(session.user.email ?? "");
+        const sitio = params.get("sitio");
+        if (sitio && session) {
+          const { data } = await supabase
+            .from("sites")
+            .select("id, content")
+            .eq("id", sitio)
+            .single();
+          const parsed = data ? parseSiteDocument(data.content) : null;
+          if (!cancelled && data && parsed?.success) {
+            setSiteId(data.id);
+            setDoc(parsed.data);
+            setSelectedId(parsed.data.blocks[1]?.id ?? parsed.data.blocks[0]?.id ?? null);
+            return;
+          }
+          if (!cancelled) setNotice("No se pudo cargar ese sitio de tu cuenta; se muestra tu borrador local.");
+        }
+      }
+      if (cancelled) return;
+      const initial = loadInitial(params);
+      setDoc(initial);
+      setSelectedId(initial.blocks[1]?.id ?? initial.blocks[0]?.id ?? null);
+      if (params.get("nuevo") === "1") router.replace("/editor");
+    })();
+    return () => {
+      cancelled = true;
+    };
     // Solo al montar: el documento vive en el editor desde ahí.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -156,6 +194,21 @@ export function Editor() {
     }, 450);
     return () => clearTimeout(timer);
   }, [doc]);
+
+  /* Con sesión y sitio en la cuenta, autoguardado también en Supabase. */
+  useEffect(() => {
+    if (!doc || !siteId) return;
+    const timer = setTimeout(() => {
+      void fetch(`/api/sitios/${siteId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ doc }),
+      }).then((res) => {
+        if (!res.ok) setNotice("No se pudo guardar en tu cuenta; el borrador local está a salvo.");
+      }).catch(() => setNotice("Sin conexión: el borrador local está a salvo."));
+    }, 1400);
+    return () => clearTimeout(timer);
+  }, [doc, siteId]);
 
   const commit = useCallback(
     (next: SiteDocument, structural = false) => {
@@ -272,6 +325,53 @@ export function Editor() {
     }
   }
 
+  async function publish() {
+    setPublishError("");
+    setPublishedUrl(null);
+    if (!supabaseConfigured || !userEmail) {
+      setPublishOpen(true);
+      return;
+    }
+    setPublishing(true);
+    try {
+      let id = siteId;
+      if (!id) {
+        // Reclama el borrador anónimo: se crea el sitio en la cuenta.
+        const created = await fetch("/api/sitios", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ doc }),
+        });
+        const data = (await created.json().catch(() => null)) as
+          | { site?: { id: string }; error?: string }
+          | null;
+        if (!created.ok || !data?.site) {
+          setPublishError(data?.error ?? "No se pudo guardar el sitio en tu cuenta.");
+          setPublishOpen(true);
+          return;
+        }
+        id = data.site.id;
+        setSiteId(id);
+      }
+      const res = await fetch(`/api/sitios/${id}/publicar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ doc }),
+      });
+      const data = (await res.json().catch(() => null)) as
+        | { url?: string; error?: string }
+        | null;
+      if (!res.ok || !data?.url) {
+        setPublishError(data?.error ?? "No se pudo publicar. Inténtalo de nuevo.");
+      } else {
+        setPublishedUrl(`${window.location.origin}${data.url}`);
+      }
+      setPublishOpen(true);
+    } finally {
+      setPublishing(false);
+    }
+  }
+
   const deviceWidth = device === "movil" ? 390 : device === "tablet" ? 768 : 1100;
 
   return (
@@ -288,7 +388,11 @@ export function Editor() {
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold leading-tight">{doc.name || "Mi sitio"}</p>
           <p className="text-xs leading-tight text-muted" role="status">
-            {savedAt ? `Guardado ${savedAt} · en este navegador` : "Borrador sin registro"}
+            {savedAt
+              ? `Guardado ${savedAt} · ${siteId ? "en tu cuenta" : "en este navegador"}`
+              : userEmail
+                ? `Sesión: ${userEmail}`
+                : "Borrador sin registro"}
             {doc.plan === "pro" && " · Plantilla Pro"}
           </p>
         </div>
@@ -343,8 +447,8 @@ export function Editor() {
           >
             <Eye aria-hidden /> Vista previa
           </button>
-          <Button type="button" size="sm" onClick={() => setPublishOpen(true)}>
-            Publicar
+          <Button type="button" size="sm" disabled={publishing} onClick={() => void publish()}>
+            {publishing ? "Publicando…" : "Publicar"}
           </Button>
         </div>
       </header>
@@ -612,52 +716,99 @@ export function Editor() {
         </div>
       )}
 
-      {/* Publicar: cuentas y publicación llegan en la fase 3 */}
+      {/* Publicar: cuenta, reclamación del borrador y URL en vivo */}
       {publishOpen && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/45 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="publicar-titulo">
           <div className="w-full max-w-md rounded-3xl bg-paper p-7">
-            <h2 id="publicar-titulo" className="font-display text-3xl font-semibold tracking-tight">
-              Casi. Publicar llega en la fase 3.
-            </h2>
-            <p className="mt-3 leading-relaxed text-muted">
-              Tu borrador está guardado en este navegador y no se perderá: al crear la cuenta
-              (Google o enlace mágico) se vinculará a ella y tu página quedará en línea en{" "}
-              <span className="break-all font-medium text-ink">
-                habi-unera.vercel.app/p/{doc.slug || "tu-sitio"}
-              </span>
-              .
-            </p>
-            {doc.plan === "pro" && (
-              <p className="mt-3 flex gap-2 text-sm text-muted">
-                <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
-                Usas una plantilla Pro: puedes seguir editándola gratis; solo se pedirá mejorar el
-                plan al publicar.
-              </p>
+            {publishedUrl ? (
+              <>
+                <h2 id="publicar-titulo" className="font-display text-3xl font-semibold tracking-tight">
+                  Tu página está en línea
+                </h2>
+                <p className="mt-3 break-all leading-relaxed text-muted">{publishedUrl}</p>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className={buttonVariants()}
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(publishedUrl);
+                      setNotice("URL copiada.");
+                      setPublishOpen(false);
+                    }}
+                  >
+                    Copiar URL
+                  </button>
+                  <Link href={publishedUrl} target="_blank" className={buttonVariants({ variant: "outline" })}>
+                    Ver página
+                  </Link>
+                  <Link href="/mis-sitios" className={buttonVariants({ variant: "ghost" })}>
+                    Mis sitios
+                  </Link>
+                </div>
+              </>
+            ) : publishError ? (
+              <>
+                <h2 id="publicar-titulo" className="font-display text-3xl font-semibold tracking-tight">
+                  No se ha publicado
+                </h2>
+                <p role="alert" className="mt-3 leading-relaxed text-muted">{publishError}</p>
+                <Button type="button" className="mt-6 w-full" onClick={() => setPublishOpen(false)}>
+                  Seguir editando
+                </Button>
+              </>
+            ) : !supabaseConfigured ? (
+              <>
+                <h2 id="publicar-titulo" className="font-display text-3xl font-semibold tracking-tight">
+                  Falta conectar las cuentas
+                </h2>
+                <p className="mt-3 leading-relaxed text-muted">
+                  Este despliegue aún no tiene Supabase configurado (pasos en el README, «Fase 3»).
+                  Tu borrador está guardado en este navegador y no se perderá.
+                </p>
+                <Button type="button" className="mt-6 w-full" onClick={() => setPublishOpen(false)}>
+                  Seguir editando
+                </Button>
+              </>
+            ) : (
+              <>
+                <h2 id="publicar-titulo" className="font-display text-3xl font-semibold tracking-tight">
+                  Un paso: tu cuenta
+                </h2>
+                <p className="mt-3 leading-relaxed text-muted">
+                  Entra con Google o con un enlace mágico y tu borrador se vinculará a la cuenta
+                  sin perder nada. Tu página quedará en{" "}
+                  <span className="break-all font-medium text-ink">
+                    habi-unera.vercel.app/p/{doc.slug || "tu-sitio"}
+                  </span>
+                  .
+                </p>
+                {doc.plan === "pro" && (
+                  <p className="mt-3 flex gap-2 text-sm text-muted">
+                    <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
+                    Usas una plantilla Pro: puedes seguir editándola gratis; solo se pedirá mejorar
+                    el plan al publicar.
+                  </p>
+                )}
+                {doc.plan === "free" && (
+                  <p className="mt-3 text-sm text-muted">
+                    En Free tu página llevará la marca discreta «Hecho con Habi», como ves al final
+                    del lienzo.
+                  </p>
+                )}
+                <div className="mt-6 flex gap-2">
+                  <Link href="/entrar?next=/mis-sitios" className={cn(buttonVariants(), "flex-1")}>
+                    Entrar y publicar
+                  </Link>
+                  <button
+                    type="button"
+                    className={buttonVariants({ variant: "outline" })}
+                    onClick={() => setPublishOpen(false)}
+                  >
+                    Ahora no
+                  </button>
+                </div>
+              </>
             )}
-            {doc.plan === "free" && (
-              <p className="mt-3 text-sm text-muted">
-                En Free tu página llevará la marca discreta «Hecho con Habi», como ves al final del
-                lienzo.
-              </p>
-            )}
-            <div className="mt-6 flex gap-2">
-              <Button type="button" className="flex-1" onClick={() => setPublishOpen(false)}>
-                Seguir editando
-              </Button>
-              <button
-                type="button"
-                className={buttonVariants({ variant: "outline" })}
-                onClick={() => {
-                  void navigator.clipboard?.writeText(
-                    `https://habi-unera.vercel.app/p/${doc.slug || "tu-sitio"}`,
-                  );
-                  setNotice("URL futura copiada.");
-                  setPublishOpen(false);
-                }}
-              >
-                Copiar URL
-              </button>
-            </div>
           </div>
         </div>
       )}

@@ -11,6 +11,10 @@ export const uid = () =>
   Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 
 const align = z.enum(["izquierda", "centro"]);
+/** Tamaño por presets, sin píxeles: sencillez ante todo. Con valor por
+ *  defecto para que los borradores de la fase 2 sigan siendo válidos. */
+const blockSize = z.enum(["pequeno", "normal", "grande"]).default("normal");
+export type BlockSize = z.infer<typeof blockSize>;
 const spacing = z.enum(["compacto", "normal", "amplio"]);
 const safeUrl = z
   .string()
@@ -40,6 +44,7 @@ export const blockSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("imagen"),
+    size: blockSize,
     src: imageSrc,
     alt: z.string().max(200),
     caption: z.string().max(300),
@@ -68,6 +73,7 @@ export const blockSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("contenedor"),
+    size: blockSize,
     title: z.string().max(200),
     text: z.string().max(2000),
     tone: z.enum(["suave", "acento", "oscuro"]),
@@ -75,6 +81,7 @@ export const blockSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("columnas"),
+    size: blockSize,
     columns: z
       .array(z.object({ id: z.string(), title: z.string().max(120), text: z.string().max(1000) }))
       .min(2)
@@ -83,6 +90,7 @@ export const blockSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("galeria"),
+    size: blockSize,
     images: z
       .array(z.object({ id: z.string(), src: imageSrc, alt: z.string().max(200) }))
       .max(12),
@@ -91,6 +99,7 @@ export const blockSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("video"),
+    size: blockSize,
     url: safeUrl,
     title: z.string().max(200),
   }),
@@ -208,7 +217,7 @@ export function createBlock(type: BlockType): Block {
     case "texto":
       return { ...baseFields, type, variant: "parrafo", text: "Escribe aquí tu texto." };
     case "imagen":
-      return { ...baseFields, type, src: "", alt: "", caption: "", ratio: "16/9", rounded: true };
+      return { ...baseFields, type, size: "normal", src: "", alt: "", caption: "", ratio: "16/9", rounded: true };
     case "boton":
       return { ...baseFields, type, label: "Botón", url: "https://", style: "solido" };
     case "social":
@@ -229,11 +238,13 @@ export function createBlock(type: BlockType): Block {
         title: "Un apartado destacado",
         text: "Usa el contenedor para resaltar una idea, una oferta o un aviso.",
         tone: "suave",
+        size: "normal",
       };
     case "columnas":
       return {
         ...baseFields,
         type,
+        size: "normal",
         columns: [
           { id: uid(), title: "Primera columna", text: "Texto de la primera columna." },
           { id: uid(), title: "Segunda columna", text: "Texto de la segunda columna." },
@@ -243,6 +254,7 @@ export function createBlock(type: BlockType): Block {
       return {
         ...baseFields,
         type,
+        size: "normal",
         images: [
           { id: uid(), src: "", alt: "" },
           { id: uid(), src: "", alt: "" },
@@ -251,7 +263,7 @@ export function createBlock(type: BlockType): Block {
         columns: 3,
       };
     case "video":
-      return { ...baseFields, type, url: "", title: "Vídeo" };
+      return { ...baseFields, type, size: "normal", url: "", title: "Vídeo" };
   }
 }
 
@@ -283,10 +295,11 @@ export function templateToDocument(template: Template, siteName = ""): SiteDocum
       { id: uid(), type: "texto", variant: "titulo", text: template.headline, align, spacing: "normal" },
       { id: uid(), type: "texto", variant: "parrafo", text: template.sub, align, spacing: "normal" },
       { id: uid(), type: "boton", label: template.cta, url: "https://", style: "solido", align, spacing: "normal" },
-      { id: uid(), type: "imagen", src: "", alt: "", caption: "", ratio: "16/9", rounded: true, align: "centro", spacing: "amplio" },
+      { id: uid(), type: "imagen", size: "normal", src: "", alt: "", caption: "", ratio: "16/9", rounded: true, align: "centro", spacing: "amplio" },
       {
         id: uid(),
         type: "columnas",
+        size: "normal",
         align: "izquierda",
         spacing: "normal",
         columns: [
