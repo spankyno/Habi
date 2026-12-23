@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { supabaseConfigured } from "@/lib/supabase/config";
@@ -11,7 +11,16 @@ import { cn } from "@/lib/utils";
 
 function Entrar() {
   const params = useSearchParams();
+  const router = useRouter();
   const next = params.get("next") ?? "/mis-sitios";
+
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) router.replace(next.startsWith("/") ? next : "/mis-sitios");
+    });
+  }, [next, router]);
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
