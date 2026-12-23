@@ -447,6 +447,14 @@ export function Editor() {
           >
             <Eye aria-hidden /> Vista previa
           </button>
+          {userEmail && (
+            <Link
+              href="/mis-sitios"
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+            >
+              Mis sitios
+            </Link>
+          )}
           <Button type="button" size="sm" disabled={publishing} onClick={() => void publish()}>
             {publishing ? "Publicando…" : "Publicar"}
           </Button>
