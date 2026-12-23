@@ -122,6 +122,22 @@ Notas del plan gratuito: el proyecto de Supabase se pausa tras ~1 semana sin
 uso (se reactiva desde su panel) y el correo integrado tiene límite de envíos;
 para producción seria se conectaría un SMTP propio en la fase 5.
 
+### Evitar la pausa de Supabase (GitHub Action)
+
+`.github/workflows/keep-supabase-alive.yml` hace una consulta REST real diaria
+contra `published_versions` (lectura pública por RLS), con 3 reintentos, para
+que el proyecto gratuito no se pause por inactividad. Solo necesita dos
+secrets en el repositorio de GitHub (**Settings → Secrets and variables →
+Actions**), con los mismos valores que en Vercel:
+
+- `SUPABASE_URL` = `NEXT_PUBLIC_SUPABASE_URL`
+- `SUPABASE_ANON_KEY` = `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+Tras añadirlas, lanza el workflow a mano una vez (**Actions → Keep Supabase
+Alive → Run workflow**) y comprueba que termina en verde. Aviso: GitHub puede
+desactivar los workflows programados de un repositorio público tras 60 días
+sin actividad en el repo; si llega ese aviso, basta reactivarlo en Actions.
+
 ## Estructura
 
 ```
