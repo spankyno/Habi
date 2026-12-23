@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 /*
-  NOTA PARA EL AUTOR: texto provisional y fiel a la fase 1 (sin cuentas,
+  NOTA PARA EL AUTOR: texto provisional y fiel a las fases 1-2 (sin cuentas,
   sin analítica, sin cookies de seguimiento). Cuando adjuntes tu archivo
   de privacidad definitivo, se integra aquí y se amplía con cuentas,
   pagos y formularios en las fases 3-4.
@@ -24,7 +24,7 @@ const sections: { title: string; body: string[] }[] = [
   {
     title: "Qué datos se tratan en esta fase",
     body: [
-      "En la fase actual Habi no tiene cuentas de usuario ni formularios, y no usa analítica ni cookies de seguimiento. La única información que se guarda es local, en tu navegador: tu preferencia de tema claro u oscuro y, si empiezas a crear un sitio, tu borrador. Nada de eso sale de tu dispositivo.",
+      "En la fase actual Habi no tiene cuentas de usuario ni formularios, y no usa analítica ni cookies de seguimiento. La única información que se guarda es local, en tu navegador: tu preferencia de tema claro u oscuro y, si empiezas a crear un sitio, tu borrador completo, incluidas las imágenes que subas al editor (se reducen en tu navegador). Nada de eso sale de tu dispositivo.",
       "El alojamiento (Vercel) puede registrar datos técnicos de acceso, como la dirección IP y el navegador, para servir la página y mantener la seguridad del servicio.",
     ],
   },

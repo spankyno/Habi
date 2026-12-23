@@ -172,9 +172,9 @@ export function EditorDemo() {
       </div>
 
       <div className="flex flex-col items-start justify-between gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center">
-        <p className="text-sm text-muted">Esto es una muestra. El editor completo llega en la fase 2.</p>
-        <Link href="/crear" className={buttonVariants({ size: "sm" })}>
-          Crear gratis
+        <p className="text-sm text-muted">Esto es una muestra. El editor completo ya funciona, sin registro.</p>
+        <Link href="/editor?plantilla=taller&nuevo=1" className={buttonVariants({ size: "sm" })}>
+          Abrir el editor
         </Link>
       </div>
     </div>

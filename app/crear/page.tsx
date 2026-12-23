@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Check, Lock, Trash2 } from "lucide-react";
 import { templates, getTemplate } from "@/lib/templates";
 import { TemplatePreview } from "@/components/template-preview";
@@ -10,11 +10,13 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const DRAFT_KEY = "habi-borrador";
+const SITE_KEY = "habi-sitio-v1";
 
 type Draft = { templateId: string; siteName: string; savedAt: string };
 
 function Crear() {
   const params = useSearchParams();
+  const router = useRouter();
   const [selectedId, setSelectedId] = useState(() => getTemplate(params.get("plantilla") ?? undefined).id);
   const [siteName, setSiteName] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -46,6 +48,10 @@ function Crear() {
       /* sin almacenamiento: el borrador vive solo en esta pestaña */
     }
     setDraft(next);
+    let hasSite = false;
+    try { hasSite = Boolean(localStorage.getItem(SITE_KEY)); } catch { /* sin almacenamiento */ }
+    if (hasSite && !window.confirm("Ya tienes un sitio en el editor. ¿Empezar uno nuevo con esta plantilla? El borrador actual se sustituirá (puedes exportarlo antes desde el editor).")) return;
+    router.push(`/editor?plantilla=${selected.id}&nuevo=1`);
   }
 
   function discard() {
@@ -133,7 +139,7 @@ function Crear() {
             </p>
           )}
           <Button type="button" onClick={save} className="mt-5 w-full">
-            Guardar borrador y continuar
+            Empezar a editar
           </Button>
           {draft && (
             <div role="status" className="mt-4 rounded-2xl border border-line bg-surface/60 p-4 text-sm">
@@ -143,8 +149,8 @@ function Crear() {
               </p>
               <p className="mt-1 text-muted">
                 Plantilla «{getTemplate(draft.templateId).name}»
-                {draft.siteName ? ` · ${draft.siteName}` : ""}. El editor completo llega en la
-                fase 2; tu borrador quedará esperando aquí.
+                {draft.siteName ? ` · ${draft.siteName}` : ""}. Tu sitio se guarda en este
+                navegador mientras editas, sin registro.
               </p>
               <button
                 type="button"

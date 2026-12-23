@@ -9,8 +9,9 @@ export const siteConfig = {
   claim: "Tu página, en una tarde. Sin código.",
   description:
     "Habi es un creador de sitios web de una sola página, sin código: elige una plantilla, edítala en minutos y publica tu URL. Gratis para empezar, sin registro ni tarjeta.",
-  // Sin dominio definitivo todavía: se define con NEXT_PUBLIC_SITE_URL en Vercel.
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  // Dominio actual en Vercel (cuenta gratuita). Si llega un dominio propio,
+  // se define NEXT_PUBLIC_SITE_URL en Vercel y manda sobre este valor.
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://habi-unera.vercel.app",
   author: "Aitor Sánchez Gutiérrez",
   links: {
     blog: "https://aitorsanchez.pages.dev/",
