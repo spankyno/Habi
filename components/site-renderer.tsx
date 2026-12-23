@@ -150,6 +150,7 @@ function BlockContent({ block, doc, editing }: { block: Block; doc: SiteDocument
               src={block.src}
               alt={block.alt}
               loading="lazy"
+              decoding="async"
               className={cn("w-full object-cover", block.rounded && "rounded-2xl")}
               style={block.ratio !== "auto" ? { aspectRatio: block.ratio.replace("/", " / ") } : undefined}
             />
@@ -272,6 +273,7 @@ function BlockContent({ block, doc, editing }: { block: Block; doc: SiteDocument
                   src={img.src}
                   alt={img.alt}
                   loading="lazy"
+                  decoding="async"
                   className="aspect-square w-full rounded-xl object-cover"
                 />
               ) : (

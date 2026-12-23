@@ -14,7 +14,7 @@
     "tailwind-merge": "^2.6.0",
     "zod": "^4.6.7"
   },
-  "description": "Habi — creador de sitios web de una sola página, sin código. Fase 4: Stripe y funciones Pro.",
+  "description": "Habi — creador de sitios web de una sola página, sin código. Fase 5: rendimiento y SEO.",
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@types/node": "^22.10.0",
@@ -41,7 +41,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
-  "version": "0.4.0",
+  "version": "0.5.0",
   "overrides": {
     "postcss": "$postcss"
   }

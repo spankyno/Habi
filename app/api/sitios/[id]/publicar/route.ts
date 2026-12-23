@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { dbError, getUserPlan, parseDoc, requireUser } from "@/lib/server/sites";
 import { checkPublish } from "@/lib/publish-rules";
 
@@ -62,5 +63,7 @@ export async function POST(request: Request, { params }: Context) {
     .eq("owner_id", user.id);
   if (markError) return dbError(markError);
 
+  revalidatePath(`/p/${doc.slug}`);
+  revalidatePath("/sitemap.xml");
   return NextResponse.json({ ok: true, slug: doc.slug, url: `/p/${doc.slug}` });
 }

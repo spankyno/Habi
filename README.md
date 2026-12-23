@@ -4,7 +4,7 @@ Creador de sitios web de una sola página, sin código. Diseño, plantillas y te
 100 % originales. Interfaz en español, preparada para otros idiomas
 (`lib/i18n/`).
 
-**Estado: fase 4 de 5** — Stripe y funciones Pro (modo de prueba primero).
+**Estado: fase 5 de 5 (solo rendimiento y SEO)** — tracker del autor, JSON-LD, sitemap con páginas publicadas y caché. Dominios, CAPTCHA y borrado de cuenta quedan fuera por decisión del autor.
 Desplegado en https://habi-unera.vercel.app/ (Vercel, cuenta gratuita).
 Todas las cuentas usadas serán gratuitas de momento. Cada fase se detiene
 para que el autor la pruebe antes de seguir.

@@ -9,17 +9,17 @@ const supabaseWs = supabaseOrigin.replace("https://", "wss://");
  * - scripts propios (+ inline del tema y de Next)
  * - imágenes del usuario por https o data URL
  * - vídeo solo YouTube sin cookies y Vimeo
- * - conexión solo con Supabase
+ * - conexión solo con Supabase y el tracker propio del autor
  * Todo lo demás, denegado por defecto.
  */
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://aitors-hub-dashboard.asanchezgu.workers.dev",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https:",
   "font-src 'self'",
   "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.openstreetmap.org https://calendar.google.com https://open.spotify.com https://w.soundcloud.com",
-  `connect-src 'self' ${supabaseOrigin} ${supabaseWs}`.trim(),
+  `connect-src 'self' https://aitors-hub-dashboard.asanchezgu.workers.dev ${supabaseOrigin} ${supabaseWs}`.trim(),
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -45,7 +45,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/og-image.png",
+        source: "/:file(og-image.png|icon.svg)",
         headers: [
           {
             key: "Cache-Control",
