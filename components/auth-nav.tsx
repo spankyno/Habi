@@ -24,8 +24,8 @@ export function AuthNav() {
 
   return (
     <Link
-      href={signedIn ? "/mis-sitios" : "/entrar"}
-      className="hidden rounded-full px-3 py-2 text-sm text-muted transition-colors duration-[180ms] hover:bg-surface hover:text-ink sm:block"
+      href="/mis-sitios"
+      className="rounded-full px-3 py-2 text-sm text-muted transition-colors duration-[180ms] hover:bg-surface hover:text-ink"
     >
       {signedIn ? "Mis sitios" : "Entrar"}
     </Link>
