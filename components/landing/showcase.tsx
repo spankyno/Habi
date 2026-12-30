@@ -26,7 +26,7 @@ export function Showcase() {
         <div className="showcase-track flex w-max" style={paused ? { animationPlayState: "paused" } : undefined}>
           {[0, 1].map((copy) => (
             <ul key={copy} aria-hidden={copy === 1} className={copy ? "flex motion-reduce:hidden" : "flex"}>
-              {templates.map((t) => (
+              {templates.map((t, i) => (
                 <li key={t.id} className="pr-4 sm:pr-5">
                   <Link href="/crear" tabIndex={copy ? -1 : 0} className="block">
                     <Image
@@ -35,7 +35,7 @@ export function Showcase() {
                       width={examples[t.id].width}
                       height={800}
                       unoptimized
-                      loading="eager"
+                      loading={copy === 0 && i < 2 ? "eager" : "lazy"}
                       className="h-64 w-auto max-w-none rounded-2xl border border-line sm:h-[26rem]"
                     />
                     <p className="mt-3 text-sm font-medium">

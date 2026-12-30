@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const freeFeatures = [
   `Hasta ${plans.free.maxSites} sitios`,
-  "Subdominio propio de Habi",
+  "Dirección propia en Habi: /p/tu-nombre",
   "Elementos básicos: texto, imagen, botón, enlaces sociales, separador, contenedor, columnas, galería y vídeo",
   "4 plantillas iniciales",
   "Marca discreta «Hecho con Habi»",
@@ -19,10 +19,8 @@ const proFeatures = [
   `Hasta ${plans.pro.maxSites} sitios`,
   "Sin marca de agua",
   "Biblioteca completa de plantillas",
-  "Iconos, fondos y fuentes extra",
   "Formularios de contacto y newsletter",
   "Widgets: mapa, calendario, pagos e incrustaciones",
-  "Dominio personalizado (fase 5)",
 ];
 
 export function Pricing() {
@@ -77,7 +75,7 @@ export function Pricing() {
           <h3 id="plan-pro" className="font-display text-2xl font-semibold">Pro</h3>
           <p className="mt-3">
             <span className="font-display text-5xl font-semibold">{formatPrice(proPrice)}</span>
-            <span className="text-muted"> / mes</span>
+            <span className="text-muted">{yearly ? " / mes, pago anual" : " / mes"}</span>
           </p>
           <p className="mt-2 text-sm text-muted">
             {yearly
