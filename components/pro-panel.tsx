@@ -15,7 +15,6 @@ const proFeatures = [
   "Todas las plantillas",
   "Formularios de contacto y newsletter",
   "Mapa, calendario, pagos y embeds",
-  "Dominio personalizado (fase 5)",
 ];
 
 export function ProPanel({ stripeReady }: { stripeReady: boolean }) {
