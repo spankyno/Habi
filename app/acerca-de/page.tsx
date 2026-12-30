@@ -32,8 +32,8 @@ const sections = [
     n: "03",
     title: "Planes",
     body: [
-      `Free es gratis para siempre: hasta ${plans.free.maxSites} sitios con subdominio de Habi, elementos básicos, 4 plantillas y una marca discreta «Hecho con Habi».`,
-      `Pro cuesta ${formatPrice(plans.pro.priceMonthly)} al mes o ${formatPrice(plans.pro.priceYearly)} al año, con hasta ${plans.pro.maxSites} sitios, sin marca de agua, biblioteca completa de plantillas, formularios, widgets y dominio personalizado con SSL. Las funciones Pro se pueden probar en el editor; solo se pide mejorar el plan al publicar. Si cancelas, no se borra nada.`,
+      `Free es gratis para siempre: hasta ${plans.free.maxSites} sitios con dirección propia en Habi (/p/tu-nombre), elementos básicos, 4 plantillas y una marca discreta «Hecho con Habi».`,
+      `Pro cuesta ${formatPrice(plans.pro.priceMonthly)} al mes o ${formatPrice(plans.pro.priceYearly)} al año, con hasta ${plans.pro.maxSites} sitios, sin marca de agua, biblioteca completa de plantillas, formularios y widgets. El dominio personalizado está previsto para una fase posterior y aún no forma parte de Pro. Las funciones Pro se pueden probar en el editor; solo se pide mejorar el plan al publicar. Si cancelas, no se borra nada.`,
     ],
   },
   {
