@@ -3,7 +3,6 @@ import { Fraunces, Inter } from "next/font/google";
 import { plans, siteConfig } from "@/lib/config";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { Tracker } from "@/components/tracker";
 import "./globals.css";
 
 const display = Fraunces({
@@ -138,7 +137,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <main id="contenido">{children}</main>
         <SiteFooter />
-        <Tracker />
+        {/* Tracker propio del autor para su dashboard; no se toca. */}
+        <script
+          src="https://aitors-hub-dashboard.asanchezgu.workers.dev/tracker.js"
+          data-app="habi-unera"
+          data-key="ak_2c4819cc682745b393fe0e579e1a4350"
+          async
+        />
       </body>
     </html>
   );

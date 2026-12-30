@@ -5,6 +5,7 @@ import { plans } from "@/lib/config";
 import { buttonVariants } from "@/components/ui/button";
 import { EditorDemo } from "@/components/landing/editor-demo";
 import { TemplateGallery } from "@/components/landing/template-gallery";
+import { Showcase } from "@/components/landing/showcase";
 import { Pricing } from "@/components/landing/pricing";
 import { cn } from "@/lib/utils";
 
@@ -85,6 +86,8 @@ export default function HomePage() {
         </div>
         <p className="mt-5 text-sm text-muted">{t.hero.nota}</p>
       </section>
+
+      <Showcase />
 
       <section aria-label="Demostración del editor" className="mx-auto max-w-6xl px-5 pb-24">
         <EditorDemo />

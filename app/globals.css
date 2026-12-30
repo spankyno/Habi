@@ -60,3 +60,10 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Escaparate de la portada: desplazamiento continuo sin saltos */
+@keyframes showcase { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .showcase-track { animation: showcase 90s linear infinite; }
+  .showcase-track:hover, .showcase-track:focus-within { animation-play-state: paused; }
+}

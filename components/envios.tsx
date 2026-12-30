@@ -45,14 +45,16 @@ export function Envios() {
         supabase.from("sites").select("id, name").eq("owner_id", session.user.id),
       ]);
       if (subsError) setError(subsError.message);
+      // Los datos vienen de visitantes: solo se aceptan textos
+      const text = (v: unknown) => (typeof v === "string" ? v : "");
       setItems(
-        ((subs ?? []) as Submission[]).map((i) => ({
-          ...i,
+        ((subs ?? []) as Submission[]).map((s) => ({
+          ...s,
           data: {
-            variant: typeof i.data?.variant === "string" ? i.data.variant : "contacto",
-            name: typeof i.data?.name === "string" ? i.data.name : "",
-            email: typeof i.data?.email === "string" ? i.data.email : "",
-            message: typeof i.data?.message === "string" ? i.data.message : "",
+            variant: text(s.data?.variant),
+            name: text(s.data?.name),
+            email: text(s.data?.email),
+            message: text(s.data?.message),
           },
         })),
       );
@@ -129,7 +131,7 @@ export function Envios() {
               {item.data.message && (
                 <p className="mt-3 whitespace-pre-wrap leading-relaxed">{item.data.message}</p>
               )}
-              {item.data.email && (
+              {item.data.email && /^[^\s@?&#%]+@[^\s@?&#%]+$/.test(item.data.email) && (
                 <a
                   href={`mailto:${item.data.email}`}
                   className="mt-3 inline-block text-sm font-medium text-accent underline-offset-4 hover:underline"

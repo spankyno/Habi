@@ -64,7 +64,8 @@ export async function POST(request: Request) {
   try {
     switch (event.type) {
       case "checkout.session.completed":
-        if (userId && ["paid", "no_payment_required"].includes(object.payment_status ?? ""))
+        // Pago aún pendiente: Pro llegará con customer.subscription.updated
+        if (userId && object.payment_status !== "unpaid")
           await applySubscription({
             userId,
             plan: "pro",

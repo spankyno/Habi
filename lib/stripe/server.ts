@@ -25,9 +25,9 @@ export async function stripePost(
   });
   const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
   if (!res.ok || !data) {
-    const message =
-      (data?.error as { message?: string } | undefined)?.message ?? "Stripe no respondió.";
-    return { ok: false, error: message };
+    // El detalle queda en los registros del servidor, no en el navegador
+    console.error("Stripe", path, res.status, (data?.error as { message?: string })?.message);
+    return { ok: false, error: "No se pudo conectar con el sistema de pagos." };
   }
   return { ok: true, data };
 }

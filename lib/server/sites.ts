@@ -50,6 +50,11 @@ export function dbError(error: { message: string; code?: string }): NextResponse
       { error: "Has alcanzado el límite de sitios de tu plan." },
       { status: 403 },
     );
+  if (error.message.includes("publish_rate_limited"))
+    return NextResponse.json(
+      { error: "Has publicado demasiadas veces. Espera un rato." },
+      { status: 429 },
+    );
   if (error.code === "23505")
     return NextResponse.json(
       { error: "Esa dirección ya está en uso. Elige otro slug." },

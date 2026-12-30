@@ -1,6 +1,6 @@
 import { plans, type PlanId } from "@/lib/config";
+import { templates } from "@/lib/templates";
 import { proBlockTypes, type SiteDocument } from "@/lib/site-schema";
-import { getTemplate } from "@/lib/templates";
 
 /** Reglas de publicación compartidas por interfaz y servidor.
  *  El servidor siempre vuelve a comprobarlas: la interfaz solo avisa. */
@@ -29,7 +29,9 @@ export function checkPublish(doc: SiteDocument, userPlan: PlanId): PublishCheck 
       reason:
         "Tu página usa bloques Pro (formulario, mapa, calendario, pago o embed). Puedes seguir probándolos en el editor; para publicar necesitas el plan Pro o quitar esos bloques.",
     };
-  if ((doc.plan === "pro" || getTemplate(doc.templateId).plan === "pro") && userPlan === "free")
+  // doc.plan lo envía el navegador: manda el catálogo de plantillas
+  const templatePlan = templates.find((t) => t.id === doc.templateId)?.plan;
+  if ((doc.plan === "pro" || templatePlan === "pro") && userPlan === "free")
     return {
       ok: false,
       needsPro: true,

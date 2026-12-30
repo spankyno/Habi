@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/lib/config";
-import { parseSiteDocument, type SiteDocument } from "@/lib/site-schema";
+import { parseSiteDocument, proBlockTypes, type SiteDocument } from "@/lib/site-schema";
 import { SiteRenderer } from "@/components/site-renderer";
 
 export const revalidate = 60;
@@ -11,14 +11,24 @@ export const revalidate = 60;
 async function getPublished(slug: string): Promise<SiteDocument | null> {
   const supabase = await createClient();
   if (!supabase) return null;
-  // Plan efectivo: si el dueño ya no es Pro, se renderiza como Free
-  // (marca visible) sin esperar a que republice.
-  const { data, error } = await supabase.rpc("get_published", { p_slug: slug });
-  const row = Array.isArray(data) ? data[0] : null;
-  if (error || !row) return null;
-  const parsed = parseSiteDocument(row.content);
+  const { data } = await supabase
+    .from("published_versions")
+    .select("content, plan_at_publish")
+    .eq("slug", slug)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!data) return null;
+  const parsed = parseSiteDocument(data.content);
   if (!parsed.success) return null;
-  return { ...parsed.data, plan: row.effective_plan === "pro" ? "pro" : "free" };
+  // La marca de agua depende del plan guardado al publicar, no del JSON.
+  const plan = data.plan_at_publish === "pro" ? "pro" : "free";
+  // El JSON lo controla el dueño: el slug es el de la URL y sin Pro no hay bloques Pro.
+  const blocks =
+    plan === "pro"
+      ? parsed.data.blocks
+      : parsed.data.blocks.filter((b) => !proBlockTypes.includes(b.type));
+  return { ...parsed.data, slug, plan, blocks };
 }
 
 export async function generateMetadata({

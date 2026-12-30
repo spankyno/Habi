@@ -8,12 +8,12 @@ import { createClient } from "@/lib/supabase/client";
 import { supabaseConfigured } from "@/lib/supabase/config";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { safeInternalPath } from "@/lib/safe-path";
+import { safeNextPath } from "@/lib/safe-path";
 
 function Entrar() {
   const params = useSearchParams();
   const router = useRouter();
-  const next = safeInternalPath(params.get("next"));
+  const next = safeNextPath(params.get("next"));
 
   useEffect(() => {
     const supabase = createClient();
